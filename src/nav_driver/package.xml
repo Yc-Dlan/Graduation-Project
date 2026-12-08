@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>nav_driver</name>
+  <version>0.1.0</version>
+  <description>Gazebo vehicle and traffic-signal simulation entry points.</description>
+  <maintainer email="1940275781@qq.com">Chen Cheng</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_python</buildtool_depend>
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>ros_gz_bridge</exec_depend>
+  <exec_depend>rosgraph_msgs</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>traffic_light_plugin</exec_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

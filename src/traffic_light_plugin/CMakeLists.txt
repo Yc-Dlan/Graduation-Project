@@ -44,12 +44,9 @@ install(TARGETS ${PROJECT_NAME}
   LIBRARY DESTINATION lib/${PROJECT_NAME}
 )
 
-install(DIRECTORY examples/models launch worlds
+install(DIRECTORY examples/models launch
   DESTINATION share/${PROJECT_NAME}
   PATTERN "__pycache__" EXCLUDE
-)
-install(FILES ../PX4-gazebo-models/worlds/baylands.sdf
-  DESTINATION share/${PROJECT_NAME}/worlds
 )
 install(PROGRAMS scripts/traffic_light_state
   DESTINATION lib/${PROJECT_NAME}

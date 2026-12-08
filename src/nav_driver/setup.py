@@ -1,0 +1,31 @@
+from pathlib import Path
+
+from setuptools import find_packages, setup
+
+
+package_name = 'nav_driver'
+share = Path('share') / package_name
+model_root = Path('model')
+model_directories = [model_root, *(entry for entry in sorted(model_root.rglob('*')) if entry.is_dir())]
+model_files = [
+    (str(share / directory), [str(file) for file in sorted(directory.iterdir()) if file.is_file()])
+    for directory in model_directories
+]
+
+setup(
+    name=package_name,
+    version='0.1.0',
+    packages=find_packages(),
+    data_files=[
+        ('share/ament_index/resource_index/packages', [f'resource/{package_name}']),
+        (str(share), ['package.xml', 'LICENSE']),
+        (str(share / 'launch'), sorted(map(str, Path('launch').glob('*.launch.py')))),
+        *model_files,
+    ],
+    install_requires=['setuptools'],
+    zip_safe=False,
+    maintainer='Chen Cheng',
+    maintainer_email='1940275781@qq.com',
+    description='Gazebo vehicle and traffic-signal simulation entry points.',
+    license='Apache-2.0',
+)
