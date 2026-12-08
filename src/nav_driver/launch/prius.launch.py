@@ -19,7 +19,7 @@ def generate_launch_description():
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(str(share / 'launch' / 'traffic_light.launch.py')),
             launch_arguments={
-                'world': str(share / 'model' / 'signal_demo.sdf'),
+                'world': str(share / 'model' / 'traffic_light' / 'signal_demo.sdf'),
                 'pose': '5 1.3 1.5 0 0 1.57079632679',
                 'prius_sensors': LaunchConfiguration('prius_sensors'),
             }.items(),

@@ -319,7 +319,7 @@ def start_simulation(context):
 def generate_launch_description():
     share = Path(get_package_share_directory('nav_driver'))
     return LaunchDescription([
-        DeclareLaunchArgument('world', default_value=str(share / 'model' / 'signal_demo.sdf')),
+        DeclareLaunchArgument('world', default_value=str(share / 'model' / 'traffic_light' / 'signal_demo.sdf')),
         DeclareLaunchArgument('prius_sensors', default_value=''),
         DeclareLaunchArgument('pose', default_value='0 0 1.5 0 0 0'),
         DeclareLaunchArgument('gui', default_value='true', choices=['true', 'false']),
