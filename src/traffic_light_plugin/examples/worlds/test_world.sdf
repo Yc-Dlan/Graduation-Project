@@ -1,0 +1,67 @@
+<?xml version="1.0" ?>
+<sdf version="1.6">
+  <world name="traffic_light_test_world">
+    
+    <!-- Mandatory Systems for Physics and Rendering -->
+    <plugin filename="ignition-gazebo-physics-system" name="ignition::gazebo::systems::Physics" />
+    <plugin filename="ignition-gazebo-user-commands-system" name="ignition::gazebo::systems::UserCommands" />
+    <plugin filename="ignition-gazebo-scene-broadcaster-system" name="ignition::gazebo::systems::SceneBroadcaster" />
+
+    <!-- Scene Environment -->
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Ground Plane</uri>
+    </include>
+    <include>
+      <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/Sun</uri>
+    </include>
+
+    <scene>
+      <shadows>false</shadows>
+    </scene>
+
+    <!-- Traffic Light Instances -->
+    
+    <!-- Direct child of world -->
+    <include>
+      <name>tl_north</name>
+      <pose>0.5 0 1.5 0 0 0</pose>
+      <uri>model://simple_traffic_light</uri>
+    </include>
+
+    <!-- Nested within another model to test recursive parsing -->
+    <model name="nested_container">
+      <include>
+        <name>tl_south</name>
+        <pose>-0.5 0 1.5 0 0 0</pose>
+        <uri>model://simple_traffic_light</uri>
+      </include>
+    </model>
+
+    <!-- Traffic Light Plugin Configuration -->
+    <plugin filename="traffic_light_plugin" name="TrafficLightPlugin">
+      
+      <traffic_light name="tl_north">
+        <red>1.0</red>
+        <green>1.0</green>
+        <yellow>1.0</yellow>
+      </traffic_light>
+      
+      <!-- The plugin should still resolve this even inside 'nested_container' -->
+      <traffic_light name="tl_south">
+        <green>1.0</green>
+        <yellow>1.0</yellow>
+        <red>1.0</red>
+      </traffic_light>
+
+    </plugin>
+
+    <!-- Default GUI Camera View -->
+    <gui fullscreen='0'>
+      <camera name='user_camera'>
+        <pose>6.0 0 4.0 0 0.5 -3.14159</pose>
+        <view_controller>orbit</view_controller>
+      </camera>
+    </gui>
+
+  </world>
+</sdf>

@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<sdf version="1.8">
+  <world name="signal_demo">
+    <light name="sun" type="directional">
+      <direction>-0.4 0.2 -1</direction>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+    </light>
+    <model name="ground">
+      <static>true</static>
+      <link name="ground">
+        <collision name="collision">
+          <geometry><box><size>50 50 0.1</size></box></geometry>
+          <pose>0 0 -0.05 0 0 0</pose>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>50 50 0.1</size></box></geometry>
+          <pose>0 0 -0.05 0 0 0</pose>
+          <material>
+            <ambient>0.25 0.25 0.25 1</ambient>
+            <diffuse>0.4 0.4 0.4 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>

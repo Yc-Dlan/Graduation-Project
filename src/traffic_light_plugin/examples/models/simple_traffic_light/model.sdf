@@ -1,0 +1,150 @@
+<?xml version="1.0" ?>
+<sdf version="1.6">
+  <model name="simple_traffic_light">
+    <static>true</static>
+
+    <!-- 
+      DOCUMENTATION: ENTITY HIERARCHY & COMPONENT NAMING
+      
+      1. THE PARENT CONTAINER:
+         The plugin targets this model using the 'name' attribute defined 
+         in the world configuration. It acts as the root for the SceneParser.
+         
+      2. LED LINKS (Direct Children):
+         Operational states must be defined as separate <link> entities 
+         directly under the model. They MUST follow the naming pattern: 
+         {color}_led (e.g., red_led, green_led, yellow_led).
+         
+      3. RESERVED CHILD ENTITY NAMES:
+         To allow the ServiceManager to bind and control hardware-like 
+         behavior, each LED link MUST contain:
+         - <light name="light">: The light source for world illumination.
+         - <visual name="visual">: The geometry that represents the physical bulb.
+    -->
+
+    <!-- Main Chassis: Physical structure only -->
+    <link name="body_link">
+      <visual name="body_visual">
+        <geometry>
+          <box>
+            <size>0.2 0.2 0.6</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.05 0.05 0.05 1</ambient>
+          <diffuse>0.05 0.05 0.05 1</diffuse>
+        </material>
+      </visual>
+    </link>
+
+    <link name="pole">
+      <pose>0 0 -0.9 0 0 0</pose>
+      <collision name="collision">
+        <geometry><cylinder><radius>0.035</radius><length>1.2</length></cylinder></geometry>
+      </collision>
+      <visual name="visual">
+        <geometry><cylinder><radius>0.035</radius><length>1.2</length></cylinder></geometry>
+        <material>
+          <ambient>0.12 0.12 0.12 1</ambient>
+          <diffuse>0.22 0.22 0.22 1</diffuse>
+        </material>
+      </visual>
+    </link>
+
+    <!-- RED LED SEGMENT -->
+    <link name="red_led">
+      <pose>0 0.11 0.2 1.5707 0 0</pose>
+      <light name="light" type="spot">
+        <pose>0 0 0 0 0 0</pose> 
+        <diffuse>1 0 0 1</diffuse>
+        <specular>1 0 0 1</specular>
+        <attenuation>
+          <range>2.0</range>
+          <constant>0.3</constant>
+          <linear>0.01</linear>
+          <quadratic>5.0</quadratic>
+        </attenuation>
+        <direction>0 -2.0 -1.0</direction> 
+        <spot>
+          <inner_angle>0.8</inner_angle>
+          <outer_angle>2.0</outer_angle>
+          <falloff>1.0</falloff>
+        </spot>
+        <cast_shadows>false</cast_shadows>
+      </light>
+      <visual name="visual">
+        <geometry>
+          <sphere><radius>0.08</radius></sphere>
+        </geometry>
+        <material>
+          <ambient>0.2 0 0 1</ambient>
+          <emissive>1 0 0 1</emissive>
+        </material>
+      </visual>
+    </link>
+
+    <!-- YELLOW LED SEGMENT -->
+    <link name="yellow_led">
+      <pose>0 0.11 0 1.5707 0 0</pose>
+      <light name="light" type="spot">
+        <pose>0 0 0 0 0 0</pose>
+        <diffuse>1 1 0 1</diffuse>
+        <specular>1 1 0 1</specular>
+        <attenuation>
+          <range>2.0</range>
+          <constant>0.3</constant>
+          <linear>0.01</linear>
+          <quadratic>5.0</quadratic>
+        </attenuation>
+        <direction>0 -2.0 -1.0</direction>
+        <spot>
+          <inner_angle>0.8</inner_angle>
+          <outer_angle>2.0</outer_angle>
+          <falloff>1.0</falloff>
+        </spot>
+        <cast_shadows>false</cast_shadows>
+      </light>
+      <visual name="visual">
+        <geometry>
+          <sphere><radius>0.08</radius></sphere>
+        </geometry>
+        <material>
+          <ambient>0.2 0.2 0 1</ambient>
+          <emissive>1 1 0 1</emissive>
+        </material>
+      </visual>
+    </link>
+
+    <!-- GREEN LED SEGMENT -->
+    <link name="green_led">
+      <pose>0 0.11 -0.2 1.5707 0 0</pose>
+      <light name="light" type="spot">
+        <pose>0 0 0 0 0 0</pose>
+        <diffuse>0 1 0 1</diffuse>
+        <specular>0 1 0 1</specular>
+        <attenuation>
+          <range>2.0</range>
+          <constant>0.3</constant>
+          <linear>0.01</linear>
+          <quadratic>5.0</quadratic>
+        </attenuation>
+        <direction>0 -2.0 -1.0</direction>
+        <spot>
+          <inner_angle>0.8</inner_angle>
+          <outer_angle>2.0</outer_angle>
+          <falloff>1.0</falloff>
+        </spot>
+        <cast_shadows>false</cast_shadows>
+      </light>
+      <visual name="visual">
+        <geometry>
+          <sphere><radius>0.08</radius></sphere>
+        </geometry>
+        <material>
+          <ambient>0 0.2 0 1</ambient>
+          <emissive>0 1 0 1</emissive>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>

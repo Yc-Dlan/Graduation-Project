@@ -1,0 +1,39 @@
+#!/usr/bin/env python3
+"""Expose the latest Gazebo traffic light phase to ROS 2 subscribers."""
+
+import rclpy
+from rclpy.executors import ExternalShutdownException
+from rclpy.node import Node
+from rclpy.qos import DurabilityPolicy, QoSProfile
+from std_msgs.msg import String
+
+
+class TrafficLightState(Node):
+    def __init__(self):
+        super().__init__('traffic_light_state')
+        self.publisher = self.create_publisher(
+            String, 'state',
+            QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
+        self.subscription = self.create_subscription(String, 'phase', self.publish_state, 10)
+        self.last_phase = None
+
+    def publish_state(self, message):
+        if message.data != self.last_phase:
+            self.publisher.publish(message)
+            self.last_phase = message.data
+
+
+def main():
+    rclpy.init()
+    node = TrafficLightState()
+    try:
+        rclpy.spin(node)
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass
+    finally:
+        node.destroy_node()
+        rclpy.try_shutdown()
+
+
+if __name__ == '__main__':
+    main()

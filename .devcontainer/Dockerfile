@@ -10,7 +10,7 @@ ARG ROS_DISTRO=humble
 
 
 RUN apt-get update \
-    && apt-get install -y sudo vim nautilus curl lsb-release gnupg git wget cmake build-essential pip
+    && apt-get install -y sudo vim nautilus curl lsb-release gnupg git wget cmake build-essential python3-pip
 
 # 创建用户组和用户
 RUN groupadd --gid $USER_GID $USERNAME \
@@ -27,11 +27,22 @@ RUN groupadd --gid $USER_GID $USERNAME \
 
 USER root
 
+# Gazebo Fortress deb packages for Ubuntu Jammy
+RUN curl -fsSL https://packages.osrfoundation.org/gazebo.gpg \
+        -o /usr/share/keyrings/pkgs-osrf-archive-keyring.gpg \
+    && echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/pkgs-osrf-archive-keyring.gpg] https://packages.osrfoundation.org/gazebo/ubuntu-stable $(lsb_release -cs) main" \
+        > /etc/apt/sources.list.d/gazebo-stable.list
+
 # 安装必要依赖
 RUN apt-get update \
     && apt-get install -y \
         sudo vim nautilus curl lsb-release gnupg git wget cmake build-essential \
-        python3-pip fish \
+        python3-pip fish python3-colcon-common-extensions \
+        ignition-fortress libignition-gazebo6-dev libignition-common4-dev \
+        libignition-math6-dev libignition-msgs8-dev libignition-transport11-dev \
+        libsdformat12-dev \
+        ros-humble-ament-cmake ros-humble-launch-ros ros-humble-rclpy \
+        ros-humble-std-msgs ros-humble-rosgraph-msgs \
         ros-humble-ros-gz-sim \
         ros-humble-ros-gz-bridge \
         libgl1-mesa-dri libglx-mesa0 \
