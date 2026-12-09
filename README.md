@@ -35,6 +35,55 @@ ros2 launch nav_driver prius.launch.py
 
 前、后、左、右相机分别在 `/prius/camera/{front,back,left,right}/image_raw` 发布 ROS 2 图像。首次启动时，如果本地 Fuel 缓存缺少 Prius 车身和网格，程序会下载这个依赖。
 
+### 在 Baylands 试驾
+
+```bash
+ros2 launch nav_driver prius_baylands.launch.py
+```
+
+车辆从弯道前的直路起步。点击 Gazebo 的 3D 视图后，使用方向键或 WASD 驾驶，按空格停车。前视画面显示在 Gazebo 图像面板中，并以 `sensor_msgs/msg/Image` 发布到 `/prius/camera/front/image_raw`。
+
+在另一个终端可检查图像流是否持续输出。
+
+```bash
+source install/setup.bash
+ros2 topic hz /prius/camera/front/image_raw
+```
+
+### 在地图上设置出生点和目标点
+
+```bash
+source /opt/ros/humble/setup.bash
+colcon build --symlink-install --packages-up-to nav_driver
+source install/setup.bash
+ros2 run nav_driver baylands_picker
+```
+
+界面使用系统 PyQt5（Ubuntu 依赖 `python3-pyqt5`）和 ROS 2 Humble 的 `rclpy`。选择 **Spawn** 或 **Goal** 后在地图上点击，已有标记可拖动，按住 Shift 拖动标记可以调整箭头朝向。滚轮缩放，中键或右键拖动平移。选中标记后可在侧栏精调 X、Y、Z 和朝向，在地图获得焦点时也可用方向键每次移动 0.1 m，按住 Shift 则每次移动 1 m。底图只提供 X/Y，Z 需要按所在位置的路面高度填写。
+
+**Publish spawn + goal** 将两个点作为一条 `geometry_msgs/msg/PoseArray` 发到 `/nav_driver/selection`。下游读取 `poses[0]` 为出生位姿，`poses[1]` 为目标位姿。消息的 `frame_id` 为 `baylands`，坐标使用 Gazebo 世界坐标和米，朝向用四元数。发布采用可靠、瞬态本地 QoS 和深度 1。只在点击发布时更新，后来启动的兼容订阅者可在界面仍运行时收到最近一次发布。
+
+```bash
+ros2 topic echo /nav_driver/selection geometry_msgs/msg/PoseArray --qos-durability transient_local --once
+```
+
+点击 **Copy spawn launch command** 可复制带有 `prius_pose` 的启动命令，用所选出生点开启一次新的仿真。**Save JSON** 和 **Open JSON** 可以保存并复用两个位姿。目标点通过 ROS 2 话题交给后续规划节点。
+
+### 在 Baylands 划分道路区段
+
+```bash
+source install/setup.bash
+ros2 run nav_driver baylands_lane_editor
+```
+
+独立划分工具使用 PyQt5 和 Shapely。ROS 依赖名为 `python3-shapely`。选择 **Dark road**、**Yellow path**、**North parking lot** 或 **South parking lot**，然后用滚轮放大，用中键或右键拖动平移。草地、水面、道路隔离岛和停车场绿化岛无法选中。标注黄色步道会单独保存为 `path`，下游可以按通行规则过滤。
+
+**Two cuts** 模式下，在同一条道路带内点两下。程序会沿两点确定的直线向两端延伸，裁到相交的两侧边缘。重复一次，便可保存两条切线围出的区段。如果两条切线在环路上围出两个区域，在高亮区域内再点一次即可选定。右侧可以查看已保存编号。**Undo last step** 或 Ctrl+Z 可以撤销，Esc 放弃正在编辑的两刀。
+
+**Polygon** 模式下，沿边界顺序点击至少三个顶点，再按 **Close & save polygon** 闭合并编号。多边形必须完整位于所选路面内，也可以用 Ctrl+Z 逐点撤销。
+
+已完成的区段、有效切线和多边形草稿会自动保存到 `src/nav_driver/map/baylands_lanes.json`。也可以用 `--output /path/to/map.json` 管理多份地图，重新打开同一路径可继续标注。JSON 的 `segments` 记录稳定编号、路面类型、选区方式、切线或有序顶点，以及 Polygon 格式的外环和内环。所有坐标均为 `baylands` 世界坐标，单位米。该文件采用本地平面坐标，使用 GeoJSON 形式描述几何。切线围出的区域取决于选定的道路带，行驶方向和路段连接可在后续规划时补充。
+
 ### 单独运行交通灯
 
 单独启动交通灯演示场景。

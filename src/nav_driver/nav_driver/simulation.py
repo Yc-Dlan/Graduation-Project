@@ -74,8 +74,11 @@ def prepare_baylands_assets(world, directory):
             # Fortress does not resolve self-references in this Fuel mesh.
             for resource in asset.iter('uri'):
                 prefix = 'model://baylands/'
-                if resource.text and resource.text.startswith(prefix):
-                    resource.text = str(source.parent / resource.text.removeprefix(prefix))
+                resource_uri = (resource.text or '').strip()
+                if resource_uri.startswith(prefix):
+                    resource.text = str(source.parent / resource_uri.removeprefix(prefix))
+                elif urlparse(resource_uri).hostname == url.hostname and '/files/' in resource_uri:
+                    resource.text = str(source.parent / unquote(resource_uri.split('/files/', 1)[1]))
         else:
             for plugin in asset.iter('plugin'):
                 if plugin.get('name') == 'gz::sim::systems::ShaderParam':
@@ -91,14 +94,14 @@ def prepare_baylands_assets(world, directory):
         uri.text = str(local)
 
 
-def prepare_prius(world, sensors_path):
+def prepare_prius(world, sensors_path, pose, directions):
     """Adapt the supplied Prius to Fortress's revolute-joint steering system."""
     sensors = ET.parse(Path(sensors_path).expanduser()).getroot().find('model/link')
     base_url = 'https://fuel.gazebosim.org/1.0/OpenRobotics/models/Prius Hybrid'
     source = fuel_model('prius hybrid', base_url)
     car = ET.parse(source).getroot().find('model')
     car.set('name', 'prius')
-    car.find('pose').text = '-6 0 0.03 0 0 0'
+    car.find('pose').text = ' '.join(map(str, pose))
     chassis = car.find("link[@name='chassis']")
 
     # The Fuel model faces -Y. Rotate its link frames so Ackermann uses +X forward.
@@ -162,7 +165,7 @@ def prepare_prius(world, sensors_path):
         ET.SubElement(steering, name).text = value
 
     image_topics = []
-    for direction in ('front', 'back', 'left', 'right'):
+    for direction in directions:
         camera = sensors.find(f"sensor[@name='{direction}_camera_sensor']")
         topic = f'/prius/camera/{direction}/image_raw'
         ET.SubElement(camera, 'topic').text = topic
@@ -202,6 +205,13 @@ def prepare_prius(world, sensors_path):
     return image_topics
 
 
+def parse_pose(name, value):
+    pose = [float(part) for part in value.split()]
+    if len(pose) != 6 or not all(math.isfinite(part) for part in pose):
+        raise ValueError(f'{name} requires six finite values: x y z roll pitch yaw')
+    return pose
+
+
 def start_simulation(context):
     def argument(name):
         return LaunchConfiguration(name).perform(context)
@@ -212,9 +222,7 @@ def start_simulation(context):
     if world is None or not world.get('name'):
         raise ValueError(f'{source} must contain a named SDF world')
     world_name = world.attrib['name']
-    pose = [float(value) for value in argument('pose').split()]
-    if len(pose) != 6 or not all(math.isfinite(value) for value in pose):
-        raise ValueError('pose requires six finite values: x y z roll pitch yaw')
+    pose = parse_pose('pose', argument('pose'))
 
     for system, library in (
         ('Physics', 'physics'), ('UserCommands', 'user-commands'),
@@ -244,7 +252,12 @@ def start_simulation(context):
         ET.SubElement(signal, color).text = str(duration)
 
     prius_sensors = argument('prius_sensors')
-    image_topics = prepare_prius(world, prius_sensors) if prius_sensors else []
+    image_topics = []
+    if prius_sensors:
+        prius_pose = parse_pose('prius_pose', argument('prius_pose'))
+        directions = ('front',) if argument('prius_cameras') == 'front' else (
+            'front', 'back', 'left', 'right')
+        image_topics = prepare_prius(world, prius_sensors, prius_pose, directions)
 
     if world.find('gui') is None:
         x, y, z, _, _, yaw = pose
@@ -259,7 +272,11 @@ def start_simulation(context):
         camera_pose = (x + dx, y + dy, z + 3, 0,
                        math.atan2(3, math.hypot(dx, dy)), math.atan2(-dy, -dx))
         if image_topics:
-            camera_pose = (-10, -8, 6, 0, 0.43, 0.72)
+            x, y, z, _, _, yaw = prius_pose
+            dx = -6 * math.cos(yaw) + 4 * math.sin(yaw)
+            dy = -6 * math.sin(yaw) - 4 * math.cos(yaw)
+            camera_pose = (x + dx, y + dy, z + 4.5, 0,
+                           math.atan2(3.6, math.hypot(dx, dy)), math.atan2(-dy, -dx))
         ET.SubElement(scene, 'camera_pose').text = ' '.join(map(str, camera_pose))
         for filename in ('GzSceneManager', 'InteractiveViewControl'):
             component = ET.SubElement(gui, 'plugin', {'filename': filename, 'name': filename})
@@ -321,6 +338,8 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('world', default_value=str(share / 'model' / 'traffic_light' / 'signal_demo.sdf')),
         DeclareLaunchArgument('prius_sensors', default_value=''),
+        DeclareLaunchArgument('prius_pose', default_value='-6 0 0.03 0 0 0'),
+        DeclareLaunchArgument('prius_cameras', default_value='all', choices=['all', 'front']),
         DeclareLaunchArgument('pose', default_value='0 0 1.5 0 0 0'),
         DeclareLaunchArgument('gui', default_value='true', choices=['true', 'false']),
         DeclareLaunchArgument('red_seconds', default_value='10'),
