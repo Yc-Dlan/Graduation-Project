@@ -28,6 +28,7 @@ setup(
     entry_points={'console_scripts': [
         'baylands_picker = nav_driver.baylands_picker:main',
         'baylands_lane_editor = nav_driver.baylands_lane_editor:main',
+        'lidar_viewer = nav_driver.lidar_viewer:main',
     ]},
     maintainer='Chen Cheng',
     maintainer_email='1940275781@qq.com',

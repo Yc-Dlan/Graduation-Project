@@ -84,6 +84,23 @@ ros2 run nav_driver baylands_lane_editor
 
 已完成的区段、有效切线和多边形草稿会自动保存到 `src/nav_driver/map/baylands_lanes.json`。也可以用 `--output /path/to/map.json` 管理多份地图，重新打开同一路径可继续标注。JSON 的 `segments` 记录稳定编号、路面类型、选区方式、切线或有序顶点，以及 Polygon 格式的外环和内环。所有坐标均为 `baylands` 世界坐标，单位米。该文件采用本地平面坐标，使用 GeoJSON 形式描述几何。切线围出的区域取决于选定的道路带，行驶方向和路段连接可在后续规划时补充。
 
+### Prius 激光雷达与锥桶测试
+
+```bash
+source install/setup.bash
+ros2 launch nav_driver prius_lidar.launch.py
+```
+
+独立的平地场景放置一辆 Prius 和两个施工锥桶。启动后会打开 Gazebo 和实时点云俯视窗口。点击 Gazebo 的 3D 视图后按方向键或 WASD 驾驶，按空格停车。车辆保持上一条指令，直到按下新的控制键。点云和测距随车辆移动持续更新。无窗口测试可传入 `gui:=false`，激光雷达仍需可用的渲染环境。
+
+| ROS 2 话题 | 输出 |
+| --- | --- |
+| `/prius/lidar/scan/points` | `sensor_msgs/msg/PointCloud2` 原始点云 |
+| `/prius/lidar/top_view` | `sensor_msgs/msg/Image` 点云俯视图 |
+| `/prius/lidar/distance/left`、`/prius/lidar/distance/right` | `std_msgs/msg/Float32` 左右前方最近障碍物距离，单位米 |
+
+距离以激光雷达为原点；测距窗口按平地测试的安装高度过滤地面点。当前场景左、右分别约为 5.52 m 和 7.47 m。某一侧没有有效障碍物回波时输出 `inf`。
+
 ### 单独运行交通灯
 
 单独启动交通灯演示场景。

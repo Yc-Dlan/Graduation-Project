@@ -94,7 +94,7 @@ def prepare_baylands_assets(world, directory):
         uri.text = str(local)
 
 
-def prepare_prius(world, sensors_path, pose, directions):
+def prepare_prius(world, sensors_path, pose, directions, lidar_topic=None):
     """Adapt the supplied Prius to Fortress's revolute-joint steering system."""
     sensors = ET.parse(Path(sensors_path).expanduser()).getroot().find('model/link')
     base_url = 'https://fuel.gazebosim.org/1.0/OpenRobotics/models/Prius Hybrid'
@@ -176,6 +176,16 @@ def prepare_prius(world, sensors_path, pose, directions):
             camera.find('pose').text = '0 -2.45 1.35 0 0.02 -1.57079632679'
         chassis.append(camera)
         image_topics.append(topic)
+    if lidar_topic:
+        lidar = sensors.find("sensor[@name='center_laser_sensor']")
+        lidar.set('type', 'gpu_lidar')
+        lidar.find('ray').tag = 'lidar'
+        ET.SubElement(lidar, 'topic').text = lidar_topic
+        # Move the scanner ahead of the body so forward rays have a clear view.
+        lidar.find('pose').attrib.pop('frame', None)
+        lidar.find('pose').text = '0 -2.55 1.25 0 0 -1.57079632679'
+        lidar.find('update_rate').text = '10'
+        chassis.append(lidar)
     world.append(car)
     sensor_system = ET.SubElement(world, 'plugin', {
         'filename': 'ignition-gazebo-sensors-system',
@@ -203,6 +213,17 @@ def prepare_prius(world, sensors_path, pose, directions):
             })
             command.text = f'linear: {{x: {velocity}}}, angular: {{z: {yaw_rate}}}'
     return image_topics
+
+
+def add_floating_gui_plugins(gui, *filenames):
+    for filename in filenames:
+        plugin = ET.SubElement(gui, 'plugin', {'filename': filename, 'name': filename})
+        settings = ET.SubElement(plugin, 'ignition-gui')
+        for key, kind, value in (
+            ('state', 'string', 'floating'), ('showTitleBar', 'bool', 'false'),
+            ('width', 'double', '5'), ('height', 'double', '5'),
+        ):
+            ET.SubElement(settings, 'property', {'type': kind, 'key': key}).text = value
 
 
 def parse_pose(name, value):
@@ -278,22 +299,9 @@ def start_simulation(context):
             camera_pose = (x + dx, y + dy, z + 4.5, 0,
                            math.atan2(3.6, math.hypot(dx, dy)), math.atan2(-dy, -dx))
         ET.SubElement(scene, 'camera_pose').text = ' '.join(map(str, camera_pose))
-        for filename in ('GzSceneManager', 'InteractiveViewControl'):
-            component = ET.SubElement(gui, 'plugin', {'filename': filename, 'name': filename})
-            settings = ET.SubElement(component, 'ignition-gui')
-            ET.SubElement(settings, 'property', {'type': 'string', 'key': 'state'}).text = 'floating'
-            ET.SubElement(settings, 'property', {'type': 'bool', 'key': 'showTitleBar'}).text = 'false'
-            for dimension in ('width', 'height'):
-                ET.SubElement(settings, 'property', {'type': 'double', 'key': dimension}).text = '5'
-
+        add_floating_gui_plugins(gui, 'GzSceneManager', 'InteractiveViewControl')
         if image_topics:
-            keyboard = ET.SubElement(gui, 'plugin', {'filename': 'KeyPublisher', 'name': 'Keyboard'})
-            settings = ET.SubElement(keyboard, 'ignition-gui')
-            for key, kind, value in (
-                ('state', 'string', 'floating'), ('showTitleBar', 'bool', 'false'),
-                ('width', 'double', '5'), ('height', 'double', '5'),
-            ):
-                ET.SubElement(settings, 'property', {'type': kind, 'key': key}).text = value
+            add_floating_gui_plugins(gui, 'KeyPublisher')
             display = ET.SubElement(gui, 'plugin', {'filename': 'ImageDisplay', 'name': 'Front camera'})
             ET.SubElement(display, 'topic').text = image_topics[0]
             settings = ET.SubElement(display, 'ignition-gui')
