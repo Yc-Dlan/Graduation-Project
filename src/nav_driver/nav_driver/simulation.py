@@ -94,6 +94,19 @@ def prepare_baylands_assets(world, directory):
         uri.text = str(local)
 
 
+def add_baylands_centerlines(world):
+    share = Path(get_package_share_directory('nav_driver'))
+    meshes = share / 'model' / 'baylands' / 'centerlines'
+    model = ET.SubElement(world, 'model', {'name': 'baylands_centerlines'})
+    ET.SubElement(model, 'static').text = 'true'
+    link = ET.SubElement(model, 'link', {'name': 'markings'})
+    for surface in ('road', 'path'):
+        visual = ET.SubElement(link, 'visual', {'name': surface})
+        ET.SubElement(visual, 'cast_shadows').text = 'false'
+        mesh = ET.SubElement(ET.SubElement(visual, 'geometry'), 'mesh')
+        ET.SubElement(mesh, 'uri').text = str(meshes / f'{surface}.obj')
+
+
 def prepare_prius(world, sensors_path, pose, directions, lidar_topic=None):
     """Adapt the supplied Prius to Fortress's revolute-joint steering system."""
     sensors = ET.parse(Path(sensors_path).expanduser()).getroot().find('model/link')
@@ -309,6 +322,10 @@ def start_simulation(context):
 
     directory = TemporaryDirectory(prefix='traffic-light-')
     prepare_baylands_assets(world, Path(directory.name))
+    if argument('centerlines') == 'true':
+        if world_name != 'baylands':
+            raise ValueError('centerlines:=true requires the Baylands world')
+        add_baylands_centerlines(world)
     generated = Path(directory.name) / source.name
     tree.write(generated, encoding='utf-8', xml_declaration=True)
 
@@ -350,6 +367,7 @@ def generate_launch_description():
         DeclareLaunchArgument('prius_cameras', default_value='all', choices=['all', 'front']),
         DeclareLaunchArgument('pose', default_value='0 0 1.5 0 0 0'),
         DeclareLaunchArgument('gui', default_value='true', choices=['true', 'false']),
+        DeclareLaunchArgument('centerlines', default_value='false', choices=['true', 'false']),
         DeclareLaunchArgument('red_seconds', default_value='10'),
         DeclareLaunchArgument('green_seconds', default_value='10'),
         DeclareLaunchArgument('yellow_seconds', default_value='3'),

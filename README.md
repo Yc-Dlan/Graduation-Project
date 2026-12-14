@@ -50,6 +50,14 @@ source install/setup.bash
 ros2 topic hz /prius/camera/front/image_raw
 ```
 
+在 Gazebo 中叠加主路和步道的几何中心线时，给 Baylands 启动命令加上 `centerlines:=true`。
+
+```bash
+ros2 launch nav_driver prius_baylands.launch.py centerlines:=true
+```
+
+同样可用于 `baylands.launch.py`。青色表示主路，黄色表示步道。标线贴地显示，没有碰撞体，也没有行驶方向或通行规则。
+
 ### 在地图上设置出生点和目标点
 
 ```bash
@@ -76,13 +84,15 @@ source install/setup.bash
 ros2 run nav_driver baylands_lane_editor
 ```
 
-独立划分工具使用 PyQt5 和 Shapely。ROS 依赖名为 `python3-shapely`。选择 **Dark road**、**Yellow path**、**North parking lot** 或 **South parking lot**，然后用滚轮放大，用中键或右键拖动平移。草地、水面、道路隔离岛和停车场绿化岛无法选中。标注黄色步道会单独保存为 `path`，下游可以按通行规则过滤。
+独立划分工具使用 PyQt5 和 Shapely。ROS 依赖名为 `python3-shapely`。选择 **Dark road**、**Yellow path**、**North parking lot**、**South parking lot** 或 **Light grey paving**（灰白色人行道和混凝土铺装），然后用滚轮放大，用中键或右键拖动平移。草地、水面、道路隔离岛和停车场绿化岛无法选中。标注黄色步道会单独保存为 `path`，下游可以按通行规则过滤。
 
-**Two cuts** 模式下，在同一条道路带内点两下。程序会沿两点确定的直线向两端延伸，裁到相交的两侧边缘。重复一次，便可保存两条切线围出的区段。如果两条切线在环路上围出两个区域，在高亮区域内再点一次即可选定。右侧可以查看已保存编号。**Undo last step** 或 Ctrl+Z 可以撤销，Esc 放弃正在编辑的两刀。
+**Trunk cuts** 模式下，在同一条道路带内点两下。程序会沿两点确定的直线向两端延伸，裁到相交的两侧边缘。重复一次，便可保存两条切线围出的区段。如果两条切线在环路上围出两个区域，在高亮区域内再点一次即可选定。右侧可以查看已保存编号。**Undo last step** 或 Ctrl+Z 可以撤销，Esc 放弃正在编辑的两刀。
 
-**Polygon** 模式下，沿边界顺序点击至少三个顶点，再按 **Close & save polygon** 闭合并编号。多边形必须完整位于所选路面内，也可以用 Ctrl+Z 逐点撤销。
+**Trunk polygon** 模式下，沿边界顺序点击至少三个顶点，再按 **Close & save polygon** 闭合并编号。多边形必须完整位于所选路面内，也可以用 Ctrl+Z 逐点撤销。
 
-已完成的区段、有效切线和多边形草稿会自动保存到 `src/nav_driver/map/baylands_lanes.json`。也可以用 `--output /path/to/map.json` 管理多份地图，重新打开同一路径可继续标注。JSON 的 `segments` 记录稳定编号、路面类型、选区方式、切线或有序顶点，以及 Polygon 格式的外环和内环。所有坐标均为 `baylands` 世界坐标，单位米。该文件采用本地平面坐标，使用 GeoJSON 形式描述几何。切线围出的区域取决于选定的道路带，行驶方向和路段连接可在后续规划时补充。
+先沿长直道或长弯道标主干道，把面向岔口的一端切到两侧路缘，给路口留出空白。切换到 **Junction** 后选择主路、黄色步道、南北停车场或灰白色铺装，然后点击该地表内的空白区域，界面会预览由已保存主干道边界和实际路缘围出的连续区域，用黄色标出相接边，并列出相邻主干道编号。如果高亮延伸到下一个路口，先补齐缺失的主干道端边。确认后点 **Save junction**，保存为 `J001` 等独立编号。JSON 的 `connections` 保存相邻区段编号 `section_id` 和相接边 `boundary`；连接是几何邻接，后续可以为它补上单向通行和允许转弯动作。 如果闭环由不同地表边界组成，在 **Junction** 模式勾选 **Combine connected surfaces**。预览会跨越实际相接的地表，保存时在 `surfaces` 中列出涉及的地表类型。独立的草地、水面和间隙仍将区域隔开。
+
+已完成的区段、有效切线和多边形草稿会自动保存到 `src/nav_driver/map/baylands_lanes.json`。也可以用 `--output /path/to/map.json` 管理多份地图，重新打开同一路径可继续标注。JSON 的 `segments` 记录稳定编号、路面类型、选区方式、切线或有序顶点，以及 Polygon 格式的外环和内环。所有坐标均为 `baylands` 世界坐标，单位米。该文件采用本地平面坐标，使用 GeoJSON 形式描述几何。切线围出的区域取决于选定的道路带，每条区段和岔口带有 `direction` 属性，默认 `bidirectional`（双向）。`one_way` 表示单向，启用单向时还需为规划器指定允许的起止方向。
 
 ### Prius 激光雷达与锥桶测试
 

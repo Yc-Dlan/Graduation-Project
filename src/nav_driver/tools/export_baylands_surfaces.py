@@ -21,6 +21,9 @@ def export(mesh_path, world_path, output):
     for kind, geometry_id in (
         ('road', 'Road-lib'), ('path', 'DirtPath-lib'), ('red_curb', 'Curb_Red-lib'),
         ('parking', 'Asphalt-lib'), ('parking_median', 'ParkingLotMedian-lib'),
+        ('sidewalk', 'Sidewalk-lib'), ('concrete', 'Concrete-lib'),
+        ('concrete_1', 'ConcreteGround_01-lib'), ('concrete_2', 'ConcreteGround_02-lib'),
+        ('pebbled', 'ConcretePebbled-lib'),
     ):
         mesh = root.find(f".//{ns}geometry[@id='{geometry_id}']/{ns}mesh")
         source = mesh.find(f"{ns}vertices/{ns}input[@semantic='POSITION']").get('source')[1:]
@@ -69,6 +72,12 @@ def export(mesh_path, world_path, output):
         selectable = lot.difference(barriers)
         parts = selectable.geoms if selectable.geom_type == 'MultiPolygon' else [selectable]
         surfaces[name] = unary_union([part for part in parts if part.area > 0.05])
+    pale = unary_union([
+        surfaces.pop(kind) for kind in ('sidewalk', 'concrete', 'concrete_1', 'concrete_2', 'pebbled')
+    ])
+    pale = pale.difference(unary_union([*surfaces.values(), barriers, *islands]))
+    parts = pale.geoms if pale.geom_type == 'MultiPolygon' else [pale]
+    surfaces['pale_paving'] = unary_union([part for part in parts if part.area > 0.05])
     output.write_text(json.dumps({
         'version': 1, 'frame_id': 'baylands', 'units': 'm', 'surfaces': {name: mapping(surface) for name, surface in surfaces.items()},
     }, separators=(',', ':')) + '\n')

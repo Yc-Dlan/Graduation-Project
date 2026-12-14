@@ -12,6 +12,7 @@ from shapely.ops import polygonize, unary_union
 
 
 EPSILON = 0.0001  # Metres, for noding intersections against the source boundary.
+DEFAULT_DIRECTION = 'bidirectional'
 
 
 def parts(geometry, kind):
@@ -119,8 +120,66 @@ class LaneDocument:
 
     def undo_last_section(self):
         remaining = self.segments[:-1]
-        next_id = int(remaining[-1]['id'][1:]) + 1 if remaining else 1
+        next_id = max((int(entry['id'][1:]) for entry in remaining
+                       if entry['id'].startswith('L')), default=0) + 1
         self.save(segments=remaining, next_id=next_id)
+
+    def junction_candidate(self, point, surface='road'):
+        """Find an unmarked face on one surface or the union of all surfaces."""
+        boundary = self.surfaces[surface] if surface else unary_union(
+            list(self.surfaces.values()))
+        clicked = Point(point)
+        if not boundary.contains(clicked):
+            raise ValueError('Click inside the selected surface.')
+        existing = [(entry, shape(entry['geometry'])) for entry in self.segments]
+        unmarked = boundary.difference(unary_union([region for _, region in existing]))
+        candidate = next((piece for piece in parts(unmarked, 'Polygon')
+                          if piece.contains(clicked)), None)
+        if candidate is None:
+            raise ValueError('Click the gap between the saved sections.')
+        if candidate.area < 0.05:
+            raise ValueError('The enclosed gap is too small to save as a junction.')
+        candidate_surfaces = self.surfaces_at(candidate)
+        connections = []
+        for entry, region in existing:
+            # Allow numeric slivers on a single surface, but don't bridge gaps
+            # such as curbs or grass between different source surfaces.
+            candidate_edge = candidate.boundary
+            if set(entry.get('surfaces', [entry['surface']])) & candidate_surfaces:
+                candidate_edge = candidate_edge.buffer(0.02)
+            shared = region.boundary.intersection(candidate_edge)
+            edges = [edge for edge in parts(shared, 'LineString') if edge.length >= 0.2]
+            if edges:
+                connections.append({'section_id': entry['id'],
+                                    'boundary': mapping(unary_union(edges))})
+        if len(connections) < 2:
+            raise ValueError('The gap needs to share edges with at least two saved regions.')
+        return candidate, connections
+
+    def surfaces_at(self, region):
+        return {name for name, geometry in self.surfaces.items()
+                if geometry.intersection(region).area > 1e-4}
+
+    def commit_junction(self, point, surface='road'):
+        region, connections = self.junction_candidate(point, surface)
+        if any(shape(entry['geometry']).intersection(region).area > 1e-4
+               for entry in self.segments):
+            raise ValueError('The junction overlaps an existing section.')
+        number = max((int(entry['id'][1:]) for entry in self.segments
+                      if entry['id'].startswith('J')), default=0) + 1
+        surfaces = sorted(self.surfaces_at(region)) if surface is None else [surface]
+        primary = surface or next(
+            (name for name in surfaces if self.surfaces[name].covers(Point(point))),
+            surfaces[0],
+        )
+        entry = {
+            'id': f'J{number:03d}', 'surface': primary, 'surfaces': surfaces, 'method': 'junction',
+            'direction': DEFAULT_DIRECTION,
+            'cuts': [], 'geometry': mapping(region), 'connections': connections,
+            'area_m2': round(region.area, 3),
+        }
+        self.save(segments=[*self.segments, entry], pending=None)
+        return entry
 
     def commit_polygon(self):
         vertices = self.pending['vertices']
@@ -141,6 +200,7 @@ class LaneDocument:
         number = self.data['next_id']
         entry = {
             'id': f'L{number:03d}', 'surface': kind,
+            'direction': DEFAULT_DIRECTION,
             **annotation, 'geometry': mapping(region),
             'area_m2': round(region.area, 3),
         }

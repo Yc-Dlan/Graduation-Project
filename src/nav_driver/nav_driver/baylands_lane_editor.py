@@ -8,7 +8,7 @@ from ament_index_python.packages import get_package_share_directory
 from PyQt5.QtCore import QLockFile, QPointF, Qt, QTimer, pyqtSignal
 from PyQt5.QtGui import QColor, QKeySequence, QPainter, QPainterPath, QPen, QPixmap
 from PyQt5.QtWidgets import (
-    QApplication, QButtonGroup, QComboBox, QFrame, QGraphicsItem, QGraphicsScene, QGraphicsView,
+    QApplication, QButtonGroup, QCheckBox, QComboBox, QFrame, QGraphicsItem, QGraphicsScene, QGraphicsView,
     QHBoxLayout, QLabel, QListWidget, QMainWindow, QMessageBox, QPushButton, QShortcut,
     QVBoxLayout, QWidget,
 )
@@ -24,6 +24,7 @@ SURFACES = {
     'path': ('Yellow path', '#ffd077'),
     'parking_north': ('North parking lot', '#c8a6ff'),
     'parking_south': ('South parking lot', '#f3a5c8'),
+    'pale_paving': ('Light grey paving', '#e6ded4'),
 }
 STYLE = """
 QWidget { background: #132129; color: #e8f2f6; }
@@ -153,6 +154,7 @@ class LaneEditor(QMainWindow):
         super().__init__()
         self.document = document
         self.first_point = None
+        self.junction = None
         pending = document.pending or {}
         self.mode = 'polygon' if 'vertices' in pending else 'two_cuts'
         self.second_cut = pending.get('second_cut')
@@ -183,7 +185,7 @@ class LaneEditor(QMainWindow):
         modes = QHBoxLayout()
         self.mode_buttons = QButtonGroup(self)
         for index, (label, mode) in enumerate((
-            ('Two cuts', 'two_cuts'), ('Polygon', 'polygon'),
+            ('Trunk cuts', 'two_cuts'), ('Trunk polygon', 'polygon'), ('Junction', 'junction'),
         )):
             button = QPushButton(label, checkable=True)
             button.clicked.connect(lambda checked, value=mode: self.change_mode(value))
@@ -199,12 +201,17 @@ class LaneEditor(QMainWindow):
             self.surface.setCurrentIndex(self.surface.findData(document.pending['surface']))
         side.addWidget(self.surface)
         self.surface.currentIndexChanged.connect(self.change_surface)
+        self.combined = QCheckBox('Combine connected surfaces')
+        self.combined.toggled.connect(self.change_surface)
+        side.addWidget(self.combined)
         self.instructions = QLabel(wordWrap=True)
         side.addWidget(self.instructions)
         self.hint = QLabel(wordWrap=True, objectName='muted')
         side.addWidget(self.hint)
         self.close_polygon = self.button('Close & save polygon', self.finish_polygon)
         side.addWidget(self.close_polygon)
+        self.save_junction = self.button('Save junction', self.finish_junction)
+        side.addWidget(self.save_junction)
 
         saved = QLabel('Saved sections')
         side.addWidget(saved)
@@ -249,26 +256,31 @@ class LaneEditor(QMainWindow):
         return button
 
     def change_mode(self, mode):
-        if mode != self.mode and (self.first_point or self.document.pending):
+        if mode == self.mode:
+            return
+        if self.first_point or self.document.pending:
             self.status.setText('Finish the current draft or press Esc before switching modes.')
-        else:
-            self.mode = mode
-            self.status.clear()
-        self.mode_buttons.button(int(self.mode == 'polygon')).setChecked(True)
-        self.redraw()
+            self.mode_buttons.button(('two_cuts', 'polygon', 'junction').index(self.mode)).setChecked(True)
+            return
+        self.mode = mode
+        self.status.clear()
+        self.change_surface()
 
     def change_surface(self):
         self.first_point = None
+        if self.junction is not None:
+            self.junction = None
+            self.status.clear()
         kind = self.surface.currentData()
         for name, item in self.surface_items.items():
-            item.setVisible(name == kind)
+            item.setVisible(name == kind or self.uses_combined_surfaces())
         self.redraw()
 
     def refresh_list(self):
         self.sections.blockSignals(True)
         self.sections.clear()
         for segment in self.document.segments:
-            label = SURFACES[segment['surface']][0]
+            label = 'Junction' if segment.get('method') == 'junction' else SURFACES[segment['surface']][0]
             self.sections.addItem(f"{segment['id']}   {label}   {segment['area_m2']:.1f} m²")
         self.sections.blockSignals(False)
 
@@ -279,13 +291,19 @@ class LaneEditor(QMainWindow):
         for i, entry in enumerate(self.document.segments):
             region = shape(entry['geometry'])
             selected = i == self.sections.currentRow()
-            self.overlays.append(self.view.plot(region, '#95e7ac', 100 if selected else 53,
+            color = '#8bdcff' if entry.get('method') == 'junction' else '#95e7ac'
+            self.overlays.append(self.view.plot(region, color, 100 if selected else 53,
                                                 3 if selected else 1))
             self.overlays.append(self.view.label(
                 region.representative_point().coords[0], entry['id'], '#ecffee'))
             if selected:
                 for cut in entry['cuts']:
                     self.draw_cut(cut)
+                self.draw_connections(entry.get('connections', []))
+        if self.junction:
+            _, region, connections = self.junction
+            self.overlays.append(self.view.plot(region, '#8bdcff', 100, 3))
+            self.draw_connections(connections)
         pending = self.document.pending
         vertices = pending.get('vertices', []) if pending else []
         if pending and 'cut' in pending:
@@ -315,14 +333,56 @@ class LaneEditor(QMainWindow):
         )
         self.close_polygon.setVisible(polygon_mode)
         self.close_polygon.setEnabled(len(vertices) >= 3)
-        self.surface.setEnabled(pending is None)
-        self.undo.setEnabled(bool(self.first_point or pending or self.document.segments))
+        junction_mode = self.mode == 'junction'
+        if junction_mode:
+            label = 'Connected surfaces' if self.uses_combined_surfaces() else SURFACES[self.surface.currentData()][0]
+            self.instructions.setText(f'{label} · click an unmarked junction between sections.')
+            self.hint.setText('Check the highlighted area and shared edges before saving.')
+        self.save_junction.setVisible(junction_mode)
+        self.save_junction.setEnabled(self.junction is not None)
+        self.combined.setVisible(junction_mode)
+        self.surface.setEnabled(pending is None and not self.uses_combined_surfaces())
+        self.undo.setEnabled(bool(self.junction or self.first_point or pending or self.document.segments))
 
     def draw_cut(self, cut):
         self.overlays.append(self.view.plot(LineString(cut['edge']), '#f9f8fa', width=3))
 
+    def draw_connections(self, connections):
+        for connection in connections:
+            self.overlays.append(self.view.plot(shape(connection['boundary']), '#ffdf81', width=4))
+
+    def uses_combined_surfaces(self):
+        return self.mode == 'junction' and self.combined.isChecked()
+
+    def junction_surface(self):
+        return None if self.uses_combined_surfaces() else self.surface.currentData()
+
+    def preview_junction(self, point):
+        self.junction = None
+        try:
+            region, connections = self.document.junction_candidate(point, self.junction_surface())
+            self.junction = point, region, connections
+            ids = ', '.join(connection['section_id'] for connection in connections)
+            self.status.setText(f'{region.area:.1f} m² · Adjacent sections: {ids}')
+        except (ValueError, ShapelyError) as exc:
+            self.status.setText(str(exc))
+        self.redraw()
+
+    def finish_junction(self):
+        if self.junction is None:
+            return
+        try:
+            self.show_saved(self.document.commit_junction(
+                self.junction[0], self.junction_surface()))
+        except (OSError, ValueError, ShapelyError) as exc:
+            self.status.setText(str(exc))
+        self.redraw()
+
     def pick(self, x, y):
         point = (x, y)
+        if self.mode == 'junction':
+            self.preview_junction(point)
+            return
         kind = self.surface.currentData()
         surface = self.document.surfaces[kind]
         if not surface.covers(Point(point)):
@@ -371,6 +431,7 @@ class LaneEditor(QMainWindow):
         self.redraw()
 
     def show_saved(self, entry):
+        self.junction = None
         self.second_cut, self.candidates = None, []
         self.refresh_list()
         self.sections.setCurrentRow(len(self.document.segments) - 1)
@@ -383,13 +444,16 @@ class LaneEditor(QMainWindow):
         except OSError as exc:
             self.status.setText(str(exc))
             return
+        self.junction = None
         self.first_point = self.second_cut = None
         self.candidates = []
         self.status.setText('Current draft cleared.')
         self.redraw()
 
     def undo_step(self):
-        if self.first_point:
+        if self.junction:
+            self.junction = None
+        elif self.first_point:
             self.first_point = None
         elif self.candidates:
             try:
