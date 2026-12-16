@@ -5,17 +5,18 @@ from pathlib import Path
 import sys
 
 from ament_index_python.packages import get_package_share_directory
-from PyQt5.QtCore import QLockFile, QPointF, Qt, QTimer, pyqtSignal
+from PyQt5.QtCore import QLockFile, QPointF, QRectF, Qt, QTimer, pyqtSignal
 from PyQt5.QtGui import QColor, QKeySequence, QPainter, QPainterPath, QPen, QPixmap
 from PyQt5.QtWidgets import (
-    QApplication, QButtonGroup, QCheckBox, QComboBox, QFrame, QGraphicsItem, QGraphicsScene, QGraphicsView,
+    QApplication, QButtonGroup, QCheckBox, QComboBox, QFormLayout, QFrame, QGraphicsItem,
+    QGraphicsScene, QGraphicsView,
     QHBoxLayout, QLabel, QListWidget, QMainWindow, QMessageBox, QPushButton, QShortcut,
     QVBoxLayout, QWidget,
 )
 from shapely.errors import ShapelyError
 from shapely.geometry import LineString, Point, shape
 
-from .baylands_lanes import LaneDocument, cross_section, enclosed_sections, parts
+from .baylands_lanes import JUNCTION_ACTIONS, LaneDocument, cross_section, enclosed_sections, parts
 from .baylands_selection import BaylandsMap
 
 
@@ -188,12 +189,18 @@ class LaneEditor(QMainWindow):
             ('Trunk cuts', 'two_cuts'), ('Trunk polygon', 'polygon'), ('Junction', 'junction'),
         )):
             button = QPushButton(label, checkable=True)
+            button.setStyleSheet('padding: 6px 3px; font-size: 12px;')
             button.clicked.connect(lambda checked, value=mode: self.change_mode(value))
             self.mode_buttons.addButton(button, index)
             button.setChecked(mode == self.mode)
             modes.addWidget(button)
         side.addLayout(modes)
-        side.addWidget(QLabel('Selectable surface'))
+        button = QPushButton('Junction actions', checkable=True)
+        button.clicked.connect(lambda _: self.change_mode('maneuvers'))
+        self.mode_buttons.addButton(button, 3)
+        side.addWidget(button)
+        self.surface_label = QLabel('Selectable surface')
+        side.addWidget(self.surface_label)
         self.surface = QComboBox()
         for name, (label, _) in SURFACES.items():
             self.surface.addItem(label, name)
@@ -213,10 +220,36 @@ class LaneEditor(QMainWindow):
         self.save_junction = self.button('Save junction', self.finish_junction)
         side.addWidget(self.save_junction)
 
+        self.maneuver_panel = QWidget()
+        maneuver_layout = QVBoxLayout(self.maneuver_panel)
+        maneuver_layout.setContentsMargins(0, 0, 0, 0)
+        self.entry_section = QComboBox()
+        self.exit_section = QComboBox()
+        self.action = QComboBox()
+        self.action.addItem('Unassigned', None)
+        for action in JUNCTION_ACTIONS:
+            label = 'U-turn' if action == 'U_TURN' else action.replace('_', ' ').title()
+            self.action.addItem(label, action)
+        form = QFormLayout()
+        for label, field in (
+            ('Entry · green', self.entry_section), ('Exit · orange', self.exit_section),
+            ('Action', self.action),
+        ):
+            form.addRow(label, field)
+        maneuver_layout.addLayout(form)
+        self.entry_section.currentIndexChanged.connect(self.update_maneuver)
+        self.exit_section.currentIndexChanged.connect(self.update_maneuver)
+        self.save_maneuver = self.button('Save action', self.commit_maneuver)
+        self.focus_maneuver = self.button('Focus entry, junction and exit', self.focus_selected)
+        maneuver_layout.addWidget(self.save_maneuver)
+        maneuver_layout.addWidget(self.focus_maneuver)
+        side.addWidget(self.maneuver_panel)
+
         saved = QLabel('Saved sections')
         side.addWidget(saved)
         self.sections = QListWidget()
-        self.sections.currentRowChanged.connect(self.redraw)
+        self.sections.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.sections.currentRowChanged.connect(self.selection_changed)
         side.addWidget(self.sections, 1)
         self.undo = self.button('Undo last step', self.undo_step)
         side.addWidget(self.undo)
@@ -260,9 +293,10 @@ class LaneEditor(QMainWindow):
             return
         if self.first_point or self.document.pending:
             self.status.setText('Finish the current draft or press Esc before switching modes.')
-            self.mode_buttons.button(('two_cuts', 'polygon', 'junction').index(self.mode)).setChecked(True)
+            self.mode_buttons.button(('two_cuts', 'polygon', 'junction', 'maneuvers').index(self.mode)).setChecked(True)
             return
         self.mode = mode
+        self.load_maneuver_sections()
         self.status.clear()
         self.change_surface()
 
@@ -284,6 +318,75 @@ class LaneEditor(QMainWindow):
             self.sections.addItem(f"{segment['id']}   {label}   {segment['area_m2']:.1f} m²")
         self.sections.blockSignals(False)
 
+    def selected_junction(self):
+        row = self.sections.currentRow()
+        if 0 <= row < len(self.document.segments):
+            entry = self.document.segments[row]
+            if entry.get('method') == 'junction':
+                return entry
+        return None
+
+    def selection_changed(self):
+        if self.mode == 'maneuvers':
+            self.status.clear()
+            self.load_maneuver_sections()
+        self.redraw()
+
+    def load_maneuver_sections(self):
+        junction = self.selected_junction()
+        edges = self.document.junction_edges(junction) if junction else {}
+        for combo in (self.entry_section, self.exit_section):
+            combo.blockSignals(True)
+            combo.clear()
+            combo.addItems(edges.keys())
+            combo.blockSignals(False)
+        if len(edges) > 1:
+            self.exit_section.blockSignals(True)
+            self.exit_section.setCurrentIndex(1)
+            self.exit_section.blockSignals(False)
+        self.update_maneuver()
+
+    def update_maneuver(self):
+        junction = self.selected_junction()
+        pair = self.entry_section.currentText(), self.exit_section.currentText()
+        actions = junction.get('maneuvers', []) if junction else []
+        value = next((item['action'] for item in actions
+                      if (item['from'], item['to']) == pair), None)
+        self.action.setCurrentIndex(max(0, self.action.findData(value)))
+        self.redraw()
+
+    def commit_maneuver(self):
+        junction = self.selected_junction()
+        if not junction:
+            return
+        entry, exit_id = self.entry_section.currentText(), self.exit_section.currentText()
+        action = self.action.currentData()
+        try:
+            expected, existing = self.document.set_maneuver(junction['id'], entry, exit_id, action)
+            value = action or 'unassigned'
+            status = f"{entry} → {junction['id']} → {exit_id} · {value}"
+            if expected is not None and existing is None:
+                status += f'\nReverse added: {exit_id} → {entry} · {expected}'
+            elif expected is not None and existing != expected:
+                status += f'\nReverse to review: saved {existing}, mirror {expected}'
+            self.status.setText(status)
+        except (OSError, ValueError) as exc:
+            self.status.setText(str(exc))
+        self.redraw()
+
+    def focus_selected(self):
+        junction = self.selected_junction()
+        if not junction:
+            return
+        ids = {junction['id'], self.entry_section.currentText(), self.exit_section.currentText()}
+        rect = QRectF()
+        for section in self.document.segments:
+            if section['id'] in ids:
+                xmin, ymin, xmax, ymax = shape(section['geometry']).bounds
+                rect = rect.united(QRectF(self.view.point((xmin, ymax)), self.view.point((xmax, ymin))))
+        self.view.fitting = False
+        self.view.fitInView(rect.adjusted(-30, -30, 30, 30), Qt.KeepAspectRatio)
+
     def redraw(self):
         for item in self.overlays:
             self.view.scene().removeItem(item)
@@ -296,6 +399,12 @@ class LaneEditor(QMainWindow):
                                                 3 if selected else 1))
             self.overlays.append(self.view.label(
                 region.representative_point().coords[0], entry['id'], '#ecffee'))
+            if self.mode == 'maneuvers' and self.selected_junction():
+                for combo, highlight in (
+                    (self.entry_section, '#64ed98'), (self.exit_section, '#ffa76c'),
+                ):
+                    if entry['id'] == combo.currentText():
+                        self.overlays.append(self.view.plot(region, highlight, 105, 4))
             if selected:
                 for cut in entry['cuts']:
                     self.draw_cut(cut)
@@ -341,8 +450,26 @@ class LaneEditor(QMainWindow):
         self.save_junction.setVisible(junction_mode)
         self.save_junction.setEnabled(self.junction is not None)
         self.combined.setVisible(junction_mode)
-        self.surface.setEnabled(pending is None and not self.uses_combined_surfaces())
-        self.undo.setEnabled(bool(self.junction or self.first_point or pending or self.document.segments))
+        maneuver_mode = self.mode == 'maneuvers'
+        self.maneuver_panel.setVisible(maneuver_mode)
+        self.surface_label.setVisible(not maneuver_mode)
+        self.surface.setVisible(not maneuver_mode)
+        self.hint.setVisible(not maneuver_mode)
+        self.undo.setVisible(not maneuver_mode)
+        junction = self.selected_junction()
+        if maneuver_mode:
+            self.instructions.setText(
+                f"{junction['id']} · {len(junction.get('maneuvers', []))} saved actions"
+                if junction else 'Select a saved junction on the map or in the list.'
+            )
+            self.hint.setText('Choose an entry and exit, then save their action.')
+        self.save_maneuver.setEnabled(bool(junction and self.entry_section.count() > 1
+                                          and self.entry_section.currentIndex() != self.exit_section.currentIndex()))
+        self.focus_maneuver.setEnabled(junction is not None)
+        self.surface.setEnabled(pending is None and not self.uses_combined_surfaces()
+                                and not maneuver_mode)
+        self.undo.setEnabled(not maneuver_mode and bool(
+            self.junction or self.first_point or pending or self.document.segments))
 
     def draw_cut(self, cut):
         self.overlays.append(self.view.plot(LineString(cut['edge']), '#f9f8fa', width=3))
@@ -380,6 +507,13 @@ class LaneEditor(QMainWindow):
 
     def pick(self, x, y):
         point = (x, y)
+        if self.mode == 'maneuvers':
+            for row, entry in enumerate(self.document.segments):
+                if entry.get('method') == 'junction' and shape(entry['geometry']).covers(Point(point)):
+                    self.sections.setCurrentRow(row)
+                    return
+            self.status.setText('Click inside a saved junction.')
+            return
         if self.mode == 'junction':
             self.preview_junction(point)
             return
@@ -451,6 +585,8 @@ class LaneEditor(QMainWindow):
         self.redraw()
 
     def undo_step(self):
+        if self.mode == 'maneuvers':
+            return
         if self.junction:
             self.junction = None
         elif self.first_point:
