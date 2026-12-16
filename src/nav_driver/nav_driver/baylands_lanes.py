@@ -13,6 +13,7 @@ from shapely.ops import polygonize, unary_union
 
 EPSILON = 0.0001  # Metres, for noding intersections against the source boundary.
 DEFAULT_DIRECTION = 'bidirectional'
+DESTINATION_ONLY = 'destination_only'
 JUNCTION_ACTIONS = (
     'FOLLOW', 'STRAIGHT', 'TURN_LEFT', 'TURN_RIGHT', 'U_TURN',
     'CHANGE_LANE_LEFT', 'CHANGE_LANE_RIGHT',
@@ -135,14 +136,23 @@ class LaneDocument:
         return {entry['id']: edges[entry['id']] for entry in self.segments
                 if entry['id'] != junction['id'] and entry['id'] in edges}
 
+    def junction_maneuver_sections(self, junction):
+        """Return the permitted entry and exit IDs for through maneuvers."""
+        if junction.get('vehicle_access') == DESTINATION_ONLY:
+            return [], []
+        exits = list(self.junction_edges(junction))
+        entries = [entry['id'] for entry in self.segments
+                   if entry['id'] in exits and entry.get('vehicle_access') != DESTINATION_ONLY]
+        return entries, exits
+
     def set_maneuver(self, junction_id, entry_id, exit_id, action):
         junction = next((entry for entry in self.segments if entry['id'] == junction_id
                          and entry.get('method') == 'junction'), None)
         if junction is None:
             raise ValueError('Choose a saved junction.')
-        neighbors = self.junction_edges(junction)
-        if entry_id == exit_id or entry_id not in neighbors or exit_id not in neighbors:
-            raise ValueError('Choose two different sections adjacent to this junction.')
+        entries, exits = self.junction_maneuver_sections(junction)
+        if entry_id == exit_id or entry_id not in entries or exit_id not in exits:
+            raise ValueError('Choose a permitted entry and a different permitted exit.')
         if action is not None and action not in JUNCTION_ACTIONS:
             raise ValueError('Choose a supported junction action.')
         maneuvers = [item for item in junction.get('maneuvers', [])
@@ -150,6 +160,7 @@ class LaneDocument:
         expected_reverse = actual_reverse = None
         if action is not None:
             maneuvers.append({'from': entry_id, 'to': exit_id, 'action': action})
+        if action is not None and exit_id in entries:
             expected_reverse = REVERSED_TURNS.get(action, action)
             actual_reverse = next((item['action'] for item in maneuvers
                                    if (item['from'], item['to']) == (exit_id, entry_id)), None)

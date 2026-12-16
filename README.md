@@ -92,9 +92,11 @@ ros2 run nav_driver baylands_lane_editor
 
 先沿长直道或长弯道标主干道，把面向岔口的一端切到两侧路缘，给路口留出空白。切换到 **Junction** 后选择主路、黄色步道、南北停车场或灰白色铺装，然后点击该地表内的空白区域，界面会预览由已保存主干道边界和实际路缘围出的连续区域，用黄色标出相接边，并列出相邻主干道编号。如果高亮延伸到下一个路口，先补齐缺失的主干道端边。确认后点 **Save junction**，保存为 `J001` 等独立编号。JSON 的 `connections` 保存相邻区段编号 `section_id` 和相接边 `boundary`；连接是几何邻接，后续可以为它补上单向通行和允许转弯动作。 如果闭环由不同地表边界组成，在 **Junction** 模式勾选 **Combine connected surfaces**。预览会跨越实际相接的地表，保存时在 `surfaces` 中列出涉及的地表类型。独立的草地、水面和间隙仍将区域隔开。
 
-在 **Junction actions** 模式下，点击地图或右侧列表中的已保存岔口，选择绿色入口和橙色出口，再选 Follow（沿当前连接自然延续）、Straight（直行）、Turn Left、Turn Right、U-turn（掉头）、Change Lane Left（向左变道）或 Change Lane Right（向右变道）。**Focus entry, junction and exit** 会将三块区域同时纳入视野。**Save action** 把有序的入口和出口及其动作写入该岔口的 `maneuvers`。保存时会自动补齐缺失的反向动作。左转与右转互换，Follow、Straight、U-turn 和变道在反向保持同一动作。反向经过变道连接时，车头朝向和横向位移同时反转，相对车头的变道侧保持相同。已保存的反向动作若与镜像规则不同，界面会提示核对。选 **Unassigned** 后保存可清除当前方向的动作。
+在 **Junction actions** 模式下，点击地图或右侧列表中的已保存岔口，选择绿色入口和橙色出口，再选 Follow（沿当前连接自然延续）、Straight（直行）、Turn Left、Turn Right、U-turn（掉头）、Change Lane Left（向左变道）或 Change Lane Right（向右变道）。**Focus entry, junction and exit** 会将三块区域同时纳入视野。**Save action** 把有序的入口和出口及其动作写入该岔口的 `maneuvers`。反向通行允许时，保存会自动补齐缺失的反向动作。左转与右转互换，Follow、Straight、U-turn 和变道在反向保持同一动作。反向经过变道连接时，车头朝向和横向位移同时反转，相对车头的变道侧保持相同。已保存的反向动作若与镜像规则不同，界面会提示核对。选 **Unassigned** 后保存可清除当前方向的动作。
 
 已完成的区段、有效切线和多边形草稿会自动保存到 `src/nav_driver/map/baylands_lanes.json`。也可以用 `--output /path/to/map.json` 管理多份地图，重新打开同一路径可继续标注。JSON 的 `segments` 记录稳定编号、路面类型、选区方式、切线或有序顶点，以及 Polygon 格式的外环和内环。所有坐标均为 `baylands` 世界坐标，单位米。该文件采用本地平面坐标，使用 GeoJSON 形式描述几何。切线围出的区域取决于选定的道路带，每条区段和岔口带有 `direction` 属性，默认 `bidirectional`（双向）。`one_way` 表示单向，启用单向时还需为规划器指定允许的起止方向。
+
+区段级 `vehicle_access` 优先于 `vehicle_access_defaults` 中的路面默认值。`allowed` 表示开放，`review_required` 表示待确认，`destination_only` 表示只能从已标注连接到达，路线在此结束。构建车网时使用 `connections` 中已标注的连接。停车场的对外连接仅保留 `J054`、`J050`、`J060`、`J069` 四个入口，`J071` 从 `J015` 到达，`L081` 和 `L082` 通过 `J011` 接入车网。
 
 ### Prius 激光雷达与锥桶测试
 

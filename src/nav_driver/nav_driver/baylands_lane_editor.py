@@ -16,7 +16,9 @@ from PyQt5.QtWidgets import (
 from shapely.errors import ShapelyError
 from shapely.geometry import LineString, Point, shape
 
-from .baylands_lanes import JUNCTION_ACTIONS, LaneDocument, cross_section, enclosed_sections, parts
+from .baylands_lanes import (
+    DESTINATION_ONLY, JUNCTION_ACTIONS, LaneDocument, cross_section, enclosed_sections, parts,
+)
 from .baylands_selection import BaylandsMap
 
 
@@ -334,13 +336,13 @@ class LaneEditor(QMainWindow):
 
     def load_maneuver_sections(self):
         junction = self.selected_junction()
-        edges = self.document.junction_edges(junction) if junction else {}
-        for combo in (self.entry_section, self.exit_section):
+        entries, exits = self.document.junction_maneuver_sections(junction) if junction else ([], [])
+        for combo, ids in ((self.entry_section, entries), (self.exit_section, exits)):
             combo.blockSignals(True)
             combo.clear()
-            combo.addItems(edges.keys())
+            combo.addItems(ids)
             combo.blockSignals(False)
-        if len(edges) > 1:
+        if len(exits) > 1 and self.entry_section.currentText() == self.exit_section.currentText():
             self.exit_section.blockSignals(True)
             self.exit_section.setCurrentIndex(1)
             self.exit_section.blockSignals(False)
@@ -458,13 +460,15 @@ class LaneEditor(QMainWindow):
         self.undo.setVisible(not maneuver_mode)
         junction = self.selected_junction()
         if maneuver_mode:
-            self.instructions.setText(
-                f"{junction['id']} · {len(junction.get('maneuvers', []))} saved actions"
-                if junction else 'Select a saved junction on the map or in the list.'
-            )
-            self.hint.setText('Choose an entry and exit, then save their action.')
-        self.save_maneuver.setEnabled(bool(junction and self.entry_section.count() > 1
-                                          and self.entry_section.currentIndex() != self.exit_section.currentIndex()))
+            if junction and junction.get('vehicle_access') == DESTINATION_ONLY:
+                self.instructions.setText(f"{junction['id']} · Destination only")
+            elif junction:
+                self.instructions.setText(f"{junction['id']} · {len(junction.get('maneuvers', []))} saved actions")
+            else:
+                self.instructions.setText('Select a saved junction on the map or in the list.')
+        entry_id = self.entry_section.currentText()
+        exit_id = self.exit_section.currentText()
+        self.save_maneuver.setEnabled(bool(junction and entry_id and exit_id and entry_id != exit_id))
         self.focus_maneuver.setEnabled(junction is not None)
         self.surface.setEnabled(pending is None and not self.uses_combined_surfaces()
                                 and not maneuver_mode)
