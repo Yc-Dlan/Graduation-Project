@@ -98,6 +98,56 @@ ros2 run nav_driver baylands_lane_editor
 
 区段级 `vehicle_access` 优先于 `vehicle_access_defaults` 中的路面默认值。`allowed` 表示开放，`review_required` 表示待确认，`destination_only` 表示只能从已标注连接到达，路线在此结束。构建车网时使用 `connections` 中已标注的连接。停车场的对外连接仅保留 `J054`、`J050`、`J060`、`J069` 四个入口，`J071` 从 `J015` 到达，`L081` 和 `L082` 通过 `J011` 接入车网。
 
+### 单辆 Prius 路线预览
+
+```bash
+source install/setup.bash
+ros2 run nav_driver baylands_route
+```
+
+在 Qt 俯视图上选起点和终点，或点击 **Demo route** 查看驶往景观点的示例。规划使用已标注的连接和有向动作。点击右侧动作可跳到对应位置，**Play** 会移动地图上的 Prius 标记。
+
+**Open Gazebo** 会在所选起点生成一辆 Prius，并在场景里绘制整条路线和终点标记。Qt 回放和 Gazebo 路线标记用于预览，Gazebo 内可用 WASD 手动驾驶。**Export JSON** 会保存出生位姿、路线坐标、区段编号和动作序列。可用以下命令在 Gazebo 中重开已导出的路线。
+
+```bash
+ros2 launch nav_driver prius_route.launch.py route_file:=/absolute/path/to/baylands_route.json
+```
+
+### 单辆 Prius 自主驾驶
+
+首次使用先运行 `colcon build --symlink-install --packages-select nav_driver`，随后加载 `install/setup.bash`。
+
+在同一个 Qt 窗口选点，或点击 **Demo route**，然后点击 **Start autonomous drive**。该按钮会重新生成并校验可跟踪轨迹，以约 1 m/s 的速度上限在 Gazebo 闭环行驶。选点太靠近路缘或转弯半径不足时，界面显示需要调整的区段。已打开手动试驾时，先关闭该 Gazebo 实例。
+
+曲率或车身净空校验失败时，俯视图会标出限制位置，右侧显示区段、世界坐标和失败原因。典型操作是沿同一车道把起点或终点挪离弯道与路缘，再重新生成轨迹。
+
+**Stop** 停车，**Close Gazebo** 关闭仿真。自主模式使用 Gazebo 真值里程计、Pure Pursuit 和独立的命令看门狗，避免键盘和自主节点同时控制车辆。日志写入 `ROS_LOG_DIR` 或 `~/.ros/log` 下的 `prius-drive-*.csv`，鼠标悬停在界面底部提示上可查看路径。
+
+从 Qt 启动的每次仿真都有独立的 Gazebo 通信分区和 ROS 名称前缀。命令行并行启动多套路线仿真时，可为每套仿真指定不同的 `session:=prius_run_a` 等名称。此时 ROS 话题和服务前面加上对应的会话名，例如 `/prius_run_a/nav_driver/prius/start`。
+
+#### 复跑验证
+
+```bash
+source install/setup.bash
+python3 src/nav_driver/tools/prius_validation_routes.py log/prius-validation
+case_name=straight  # 依次使用 straight、curve、demo
+ros2 launch nav_driver prius_route.launch.py gui:=false autonomous:=true \
+  route_file:="$PWD/log/prius-validation/$case_name.json" \
+  drive_log:="$PWD/log/prius-validation/$case_name.csv"
+```
+
+另开终端加载同一工作区，调用 `ros2 service call /nav_driver/prius/start std_srvs/srv/Trigger '{}'` 启动。CSV 出现 `arrived` 后关闭这一轮仿真，再运行下一轮。全部完成后运行 `python3 src/nav_driver/tools/prius_validation_routes.py log/prius-validation --audit`。
+
+通过标准为末速低于 0.08 m/s、终点误差低于 0.35 m、最大横向误差低于 0.35 m，且记录的车辆轮廓始终在路线允许区域内。直线案例增加了 0.11 rad 的初始航向偏差。
+
+| Gazebo 实测路线 | 里程 | 最大横向误差 | 停车误差 | 车身越界采样 |
+| --- | ---: | ---: | ---: | ---: |
+| `L012` 直线 | 12.00 m | 0.074 m | 0.161 m | 0 |
+| `L005 → J004` 缓弯 | 39.85 m | 0.050 m | 0.157 m | 0 |
+| `L012 → J013 → L013 → J015 → J071` | 121.74 m | 0.215 m | 0.169 m | 0 |
+
+停车保护使用 `fault.json` 重跑直线。在速度达到约 0.5 m/s 后，分别调用 `/nav_driver/prius/stop`、暂停本次仿真的 `prius_feedback_bridge` 进程、终止本次仿真的 `prius_route_controller` 进程。验收读取 Gazebo 中实际车辆位姿，要求触发后位移小于 1.35 m 且停车后 1 秒漂移小于 0.03 m。三种实测触发后的位移分别为 0.246 m、0.327 m、0.266 m，停车后的漂移均低于 0.001 m。恢复里程计后，车辆等待重新发出启动指令。
+
 ### Prius 激光雷达与锥桶测试
 
 ```bash
