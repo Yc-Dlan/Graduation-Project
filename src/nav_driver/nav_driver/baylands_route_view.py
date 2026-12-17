@@ -54,6 +54,7 @@ class RouteWindow(QMainWindow):
         self.start_deadline = None
         self.overlays = []
         self.trajectory_marker = None
+        self.trajectory_suggestion = None
         self.preview_time = 0
         self.temp = QTemporaryDir()
         self.process = QProcess(self)
@@ -373,12 +374,21 @@ class RouteWindow(QMainWindow):
                     self.autonomous = False
                     self.update_buttons()
                     return
+                line = LineString([sample[1:3] for sample in trajectory])
+                self.overlays.append(self.view.plot(line, '#ffbf6c', width=4))
+                self.overlays[-1].setZValue(2)
+                self.summary.setText(f'{trajectory[-1][0]:.1f} m · {len(self.route.steps)} instructions')
                 self.notice.setToolTip(f'Driving log: {log_path}')
                 self.drive_status.setText('Waiting for autonomous controller…')
                 self.drive_status.show()
             except TrajectoryError as exc:
                 self.trajectory_marker = self.view.label(exc.point, '● Trajectory limit', '#ff9b79')
                 self.trajectory_marker.setZValue(5)
+                if exc.suggestion is not None:
+                    self.trajectory_suggestion = self.view.label(
+                        exc.suggestion, '● Suggested point', '#72efca',
+                    )
+                    self.trajectory_suggestion.setZValue(5)
                 self.view.centerOn(self.view.point(exc.point))
                 self.notice.setText(str(exc))
                 return
@@ -392,6 +402,9 @@ class RouteWindow(QMainWindow):
         if self.trajectory_marker is not None:
             self.view.scene().removeItem(self.trajectory_marker)
             self.trajectory_marker = None
+        if self.trajectory_suggestion is not None:
+            self.view.scene().removeItem(self.trajectory_suggestion)
+            self.trajectory_suggestion = None
 
     def poll_drive(self):
         self.drive_executor.spin_once(timeout_sec=0)

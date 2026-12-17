@@ -29,8 +29,12 @@ def cases(router):
     first = min(long_trajectory, key=lambda row: abs(row[0] - (peak - 17)))[1:3]
     last = min(long_trajectory, key=lambda row: abs(row[0] - (peak + 23)))[1:3]
     curve = router.plan(tuple(first), tuple(last))
+    parking = centre('L092')
+    near = (-57., 148.)
     return {'straight': (straight, .11), 'curve': (curve, 0), 'demo': (demo, 0),
-            'fault': (straight, 0)}
+            'fault': (straight, 0), 'parking_near': (router.plan(parking, near), 0),
+            'parking_center': (router.plan(parking, centre('L002')), 0),
+            'parking_reverse': (router.plan(near, parking), 0)}
 
 
 def write_cases(router, output):
@@ -49,9 +53,9 @@ def write_cases(router, output):
         print(f'{path}  {trajectory[-1][0]:.2f} m')
 
 
-def audit(router, output):
+def audit(router, output, names):
     failures = []
-    for name in ('straight', 'curve', 'demo'):
+    for name in names:
         route = json.loads((output / f'{name}.json').read_text())
         reference = LineString([row[1:3] for row in route['trajectory']])
         sections = {step['section'] for step in route['steps']}
@@ -81,11 +85,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output', type=Path)
     parser.add_argument('--audit', action='store_true')
+    parser.add_argument('--parking', action='store_true', help='Audit the three parking exit cases.')
     args = parser.parse_args()
     maps = Path(__file__).resolve().parents[1] / 'map'
     router = BaylandsRouter(LaneDocument(maps / 'baylands-surfaces.json', maps / 'baylands_lanes.json'))
     if args.audit:
-        return audit(router, args.output)
+        names = ('parking_near', 'parking_center', 'parking_reverse') if args.parking else ('straight', 'curve', 'demo')
+        return audit(router, args.output, names)
     write_cases(router, args.output)
     return 0
 
