@@ -194,7 +194,7 @@ def run(node_type, *args):
 
 
 def controller_main():
-    parser = argparse.ArgumentParser(description='Track a validated Baylands Prius trajectory.')
+    parser = argparse.ArgumentParser(description='Track a validated Prius trajectory.')
     parser.add_argument('route_file')
     parser.add_argument('drive_log', nargs='?', default='')
     args = parser.parse_args(rclpy.utilities.remove_ros_args(args=sys.argv)[1:])

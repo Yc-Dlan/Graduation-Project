@@ -1,4 +1,4 @@
-"""Build and validate a low-speed trajectory for the Baylands Prius."""
+"""Build and validate a low-speed trajectory for the Prius."""
 
 import math
 from heapq import heappop, heappush
@@ -261,7 +261,7 @@ def speed_profile(samples):
     return np.column_stack((arclength, xy, yaw, curvature, speed)).tolist()
 
 
-def build_trajectory(router, route):
+def build_trajectory(router, route, *, local_pose_search=False):
     route_sections = [step.section for step in route.steps if step.action != 'STOP']
     # Close centimetre-scale digitization seams. Do not enlarge the exterior road edge.
     road = unary_union([router.regions[key] for key in route_sections]).buffer(.025).buffer(-.025)
@@ -274,7 +274,7 @@ def build_trajectory(router, route):
         raise ValueError(f'{route_sections[0]}: select endpoints at least 2 m apart for autonomous driving.')
     vertices.append(np.array(route.points[-1]))
 
-    if route_sections in (['L092', 'J054', 'J002', 'L002'], ['L002', 'J002', 'J054', 'L092']):
+    if local_pose_search:
         start, goal = vertices[0], vertices[-1]
         direction = math.atan2(goal[1] - start[1], goal[0] - start[0])
         start_angles = endpoint_headings(corridor, start, direction, 0, 'Start')
@@ -286,7 +286,7 @@ def build_trajectory(router, route):
         goal_angles = endpoint_headings(corridor, goal, direction, len(route_sections) - 1, 'Goal', reachable)
         samples = search_local_poses(corridor, start, goal, start_angles, goal_angles)
         if samples is None:
-            raise TrajectoryError('No validated forward trajectory through J054 and J002 for these points.', goal)
+            raise TrajectoryError('No validated forward trajectory through the selected sections.', goal)
         return speed_profile(samples)
 
     def section_at(point):

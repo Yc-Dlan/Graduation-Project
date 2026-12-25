@@ -14,7 +14,7 @@ from urllib.request import Request, urlopen
 
 
 DEFAULT_PHOTOS = Path(__file__).resolve().parents[1] / 'photo'
-DEFAULT_PROMPT = Path(__file__).with_name('baylands_vision_prompt.txt')
+DEFAULT_PROMPT = Path(__file__).with_name('driving_vision_prompt.txt')
 IMAGE_TYPES = {'image/png', 'image/jpeg', 'image/webp', 'image/gif'}
 TEXT = {'type': 'string'}
 

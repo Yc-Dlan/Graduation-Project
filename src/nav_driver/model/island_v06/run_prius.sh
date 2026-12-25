@@ -14,4 +14,4 @@ exec ros2 launch nav_driver traffic_light.launch.py \
   world:="$ROOT/island_v06.sdf" \
   prius_sensors:="$SHARE/model/prius/model.sdf" \
   prius_pose:="$POSE" prius_cameras:=front traffic_signal:=false \
-  centerlines:=false "$@"
+  "$@"
