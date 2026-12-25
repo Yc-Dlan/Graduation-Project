@@ -1,0 +1,15 @@
+newmtl part_0
+Ka 0.65 0.65 0.65
+Kd 1 1 1
+Ks 0.05 0.05 0.05
+Ns 20
+illum 2
+map_Kd albedo_0.png
+
+newmtl part_1
+Ka 0.65 0.65 0.65
+Kd 1 1 1
+Ks 0.05 0.05 0.05
+Ns 20
+illum 2
+

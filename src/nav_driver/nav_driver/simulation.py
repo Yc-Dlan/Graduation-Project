@@ -246,6 +246,23 @@ def parse_pose(name, value):
     return pose
 
 
+def add_traffic_signal(world, model_name, pose, argument):
+    include = ET.SubElement(world, 'include')
+    ET.SubElement(include, 'uri').text = 'model://simple_traffic_light'
+    ET.SubElement(include, 'name').text = model_name
+    ET.SubElement(include, 'pose').text = ' '.join(map(str, pose))
+
+    plugin = ET.SubElement(world, 'plugin', {
+        'name': 'TrafficLightPlugin', 'filename': 'traffic_light_plugin',
+    })
+    signal = ET.SubElement(plugin, 'traffic_light', {'name': model_name})
+    for color in ('red', 'green', 'yellow'):
+        duration = float(argument(f'{color}_seconds'))
+        if not math.isfinite(duration) or not 1e-9 <= duration < 9e9:
+            raise ValueError(f'{color}_seconds is outside the valid duration range')
+        ET.SubElement(signal, color).text = str(duration)
+
+
 def start_simulation(context):
     def argument(name):
         return LaunchConfiguration(name).perform(context)
@@ -270,20 +287,9 @@ def start_simulation(context):
             })
 
     model_name = 'road_signal'
-    include = ET.SubElement(world, 'include')
-    ET.SubElement(include, 'uri').text = 'model://simple_traffic_light'
-    ET.SubElement(include, 'name').text = model_name
-    ET.SubElement(include, 'pose').text = ' '.join(map(str, pose))
-
-    plugin = ET.SubElement(world, 'plugin', {
-        'name': 'TrafficLightPlugin', 'filename': 'traffic_light_plugin',
-    })
-    signal = ET.SubElement(plugin, 'traffic_light', {'name': model_name})
-    for color in ('red', 'green', 'yellow'):
-        duration = float(argument(f'{color}_seconds'))
-        if not math.isfinite(duration) or not 1e-9 <= duration < 9e9:
-            raise ValueError(f'{color}_seconds is outside the valid duration range')
-        ET.SubElement(signal, color).text = str(duration)
+    traffic_signal = argument('traffic_signal') == 'true'
+    if traffic_signal:
+        add_traffic_signal(world, model_name, pose, argument)
 
     prius_sensors = argument('prius_sensors')
     image_topics = []
@@ -335,7 +341,7 @@ def start_simulation(context):
     gazebo = ExecuteProcess(cmd=[*options, str(generated)], output='screen')
     phase = f'/world/{world_name}/traffic_lights/{model_name}/phase'
     namespace = '/traffic_lights/road_signal'
-    return [
+    actions = [
         AppendEnvironmentVariable('IGN_GAZEBO_RESOURCE_PATH', str(source.parent)),
         RegisterEventHandler(OnProcessExit(target_action=gazebo, on_exit=[
             OpaqueFunction(function=lambda _: directory.cleanup()),
@@ -345,17 +351,20 @@ def start_simulation(context):
         Node(
             package='ros_gz_bridge', executable='parameter_bridge', output='screen',
             arguments=[
-                f'{phase}@std_msgs/msg/String[ignition.msgs.StringMsg',
+                *([f'{phase}@std_msgs/msg/String[ignition.msgs.StringMsg'] if traffic_signal else []),
                 f'/world/{world_name}/clock@rosgraph_msgs/msg/Clock[ignition.msgs.Clock',
                 *(f'{topic}@sensor_msgs/msg/Image[ignition.msgs.Image' for topic in image_topics),
             ],
-            remappings=[(phase, f'{namespace}/phase'), (f'/world/{world_name}/clock', '/clock')],
-        ),
-        Node(
-            package='traffic_light_plugin', executable='traffic_light_state',
-            namespace=namespace, output='screen',
+            remappings=[*([(phase, f'{namespace}/phase')] if traffic_signal else []),
+                        (f'/world/{world_name}/clock', '/clock')],
         ),
     ]
+    if traffic_signal:
+        actions.append(Node(
+            package='traffic_light_plugin', executable='traffic_light_state',
+            namespace=namespace, output='screen',
+        ))
+    return actions
 
 
 def generate_launch_description():
@@ -365,6 +374,7 @@ def generate_launch_description():
         DeclareLaunchArgument('prius_sensors', default_value=''),
         DeclareLaunchArgument('prius_pose', default_value='-6 0 0.03 0 0 0'),
         DeclareLaunchArgument('prius_cameras', default_value='all', choices=['all', 'front']),
+        DeclareLaunchArgument('traffic_signal', default_value='true', choices=['true', 'false']),
         DeclareLaunchArgument('pose', default_value='0 0 1.5 0 0 0'),
         DeclareLaunchArgument('gui', default_value='true', choices=['true', 'false']),
         DeclareLaunchArgument('centerlines', default_value='false', choices=['true', 'false']),
