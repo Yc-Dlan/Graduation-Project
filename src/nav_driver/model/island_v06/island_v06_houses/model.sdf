@@ -1,0 +1,91 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.9">
+  <model name="island_v06_houses">
+    <static>true</static>
+    <include>
+      <uri>model://island_house</uri>
+      <name>nw_1_house</name>
+      <pose>107 154 0 0 0 -1.570796</pose>
+    </include>
+    <include>
+      <uri>model://island_house_1</uri>
+      <name>nw_2_house_1</name>
+      <pose>75 152 0 0 0 -1.570796</pose>
+    </include>
+    <include>
+      <uri>model://island_house_2</uri>
+      <name>nw_3_house_2</name>
+      <pose>93.5 185 0 0 0 -1.570796</pose>
+    </include>
+    <include>
+      <uri>model://island_indian_house</uri>
+      <name>nw_4_indian_house</name>
+      <pose>61 184.5 0 0 0 -1.570796</pose>
+    </include>
+    <include>
+      <uri>model://island_house_3</uri>
+      <name>ne_1_house_3</name>
+      <pose>139 159 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://island_house</uri>
+      <name>ne_2_house</name>
+      <pose>169 159.5 0 0 0 1.570796</pose>
+    </include>
+    <include>
+      <uri>model://island_house_1</uri>
+      <name>ne_3_house_1</name>
+      <pose>133 178 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://island_house_2</uri>
+      <name>ne_4_house_2</name>
+      <pose>169 178 0 0 0 0</pose>
+    </include>
+    <include>
+      <uri>model://island_indian_house</uri>
+      <name>sw_1_indian_house</name>
+      <pose>92 127.5 0 0 0 -1.570796</pose>
+    </include>
+    <include>
+      <uri>model://island_house_3</uri>
+      <name>sw_2_house_3</name>
+      <pose>40 127.5 0 0 0 -1.570796</pose>
+    </include>
+    <include>
+      <uri>model://island_house</uri>
+      <name>sw_3_house</name>
+      <pose>99 109.5 0 0 0 -1.570796</pose>
+    </include>
+    <include>
+      <uri>model://island_house_1</uri>
+      <name>sw_4_house_1</name>
+      <pose>95 80 0 0 0 -1.570796</pose>
+    </include>
+    <include>
+      <uri>model://island_house_2</uri>
+      <name>se_1_house_2</name>
+      <pose>134 127.5 0 0 0 1.570796</pose>
+    </include>
+    <include>
+      <uri>model://island_house_3</uri>
+      <name>se_2_house_3</name>
+      <pose>161 127.5 0 0 0 1.570796</pose>
+    </include>
+    <include>
+      <uri>model://island_indian_house</uri>
+      <name>se_3_indian_house</name>
+      <pose>134 106 0 0 0 1.570796</pose>
+    </include>
+    <include>
+      <uri>model://island_house</uri>
+      <name>se_4_house</name>
+      <pose>161 104.5 0 0 0 1.570796</pose>
+    </include>
+    <include>
+      <uri>model://island_house</uri>
+      <name>sw_5_house</name>
+      <pose>54 94.5 0 0 0 0</pose>
+    </include>
+  </model>
+</sdf>

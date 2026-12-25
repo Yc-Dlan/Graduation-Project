@@ -1,0 +1,107 @@
+newmtl part_0
+Ka 0.65 0.65 0.65
+Kd 1 1 1
+Ks 0.05 0.05 0.05
+Ns 20
+illum 2
+map_Kd albedo_0.png
+
+newmtl part_1
+Ka 0.65 0.65 0.65
+Kd 0.8 0.8 0.8
+Ks 0.05 0.05 0.05
+Ns 20
+illum 2
+
+newmtl part_2
+Ka 0.65 0.65 0.65
+Kd 0 0 0
+Ks 0.05 0.05 0.05
+Ns 20
+illum 2
+
+newmtl part_3
+Ka 0.65 0.65 0.65
+Kd 1 1 1
+Ks 0.05 0.05 0.05
+Ns 20
+illum 2
+map_Kd albedo_1.jpg
+
+newmtl part_4
+Ka 0.65 0.65 0.65
+Kd 0.00424172 0.0019037 0.00276262
+Ks 0.05 0.05 0.05
+Ns 20
+illum 2
+
+newmtl part_5
+Ka 0.65 0.65 0.65
+Kd 0.00558067 0.00101426 0.00134203
+Ks 0.05 0.05 0.05
+Ns 20
+illum 2
+
+newmtl part_6
+Ka 0.65 0.65 0.65
+Kd 1 1 1
+Ks 0.05 0.05 0.05
+Ns 20
+illum 2
+map_Kd albedo_2.png
+
+newmtl part_7
+Ka 0.65 0.65 0.65
+Kd 1 1 1
+Ks 0.05 0.05 0.05
+Ns 20
+illum 2
+map_Kd albedo_3.png
+
+newmtl part_8
+Ka 0.65 0.65 0.65
+Kd 1 1 1
+Ks 0.05 0.05 0.05
+Ns 20
+illum 2
+map_Kd albedo_4.png
+
+newmtl part_9
+Ka 0.65 0.65 0.65
+Kd 1 1 1
+Ks 0.05 0.05 0.05
+Ns 20
+illum 2
+map_Kd albedo_5.png
+
+newmtl part_10
+Ka 0.65 0.65 0.65
+Kd 1 1 1
+Ks 0.05 0.05 0.05
+Ns 20
+illum 2
+map_Kd albedo_5.png
+
+newmtl part_11
+Ka 0.65 0.65 0.65
+Kd 1 1 1
+Ks 0.05 0.05 0.05
+Ns 20
+illum 2
+map_Kd albedo_6.png
+
+newmtl part_12
+Ka 0.65 0.65 0.65
+Kd 1 1 1
+Ks 0.05 0.05 0.05
+Ns 20
+illum 2
+map_Kd albedo_7.png
+
+newmtl part_13
+Ka 0.65 0.65 0.65
+Kd 1 1 1
+Ks 0.05 0.05 0.05
+Ns 20
+illum 2
+

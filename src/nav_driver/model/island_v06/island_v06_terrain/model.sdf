@@ -1,0 +1,982 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.9">
+  <model name="island_v06_terrain">
+    <static>true</static>
+    <link name="terrain">
+      <visual name="grass">
+        <cast_shadows>false</cast_shadows>
+        <geometry>
+          <mesh>
+            <uri>model://island_v06_terrain/meshes/grass.dae</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.42352941 0.5372549 0.29803922 1</ambient>
+          <diffuse>0.42352941 0.5372549 0.29803922 1</diffuse>
+          <specular>0.04 0.04 0.04 1</specular>
+          <pbr>
+            <metal>
+              <albedo_map>model://island_v06_terrain/materials/textures/grass.png</albedo_map>
+              <metalness>0</metalness>
+              <roughness>0.92</roughness>
+            </metal>
+          </pbr>
+        </material>
+      </visual>
+      <visual name="dark_road">
+        <cast_shadows>false</cast_shadows>
+        <geometry>
+          <mesh>
+            <uri>model://island_v06_terrain/meshes/dark_road.dae</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.19215686 0.20784314 0.22352941 1</ambient>
+          <diffuse>0.19215686 0.20784314 0.22352941 1</diffuse>
+          <specular>0.04 0.04 0.04 1</specular>
+          <pbr>
+            <metal>
+              <albedo_map>model://island_v06_terrain/materials/textures/dark_road.png</albedo_map>
+              <metalness>0</metalness>
+              <roughness>0.92</roughness>
+            </metal>
+          </pbr>
+        </material>
+      </visual>
+      <visual name="yellow_road">
+        <cast_shadows>false</cast_shadows>
+        <geometry>
+          <mesh>
+            <uri>model://island_v06_terrain/meshes/yellow_road.dae</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.80392157 0.65098039 0.3254902 1</ambient>
+          <diffuse>0.80392157 0.65098039 0.3254902 1</diffuse>
+          <specular>0.04 0.04 0.04 1</specular>
+          <pbr>
+            <metal>
+              <albedo_map>model://island_v06_terrain/materials/textures/yellow_road.png</albedo_map>
+              <metalness>0</metalness>
+              <roughness>0.92</roughness>
+            </metal>
+          </pbr>
+        </material>
+      </visual>
+      <visual name="parking">
+        <cast_shadows>false</cast_shadows>
+        <geometry>
+          <mesh>
+            <uri>model://island_v06_terrain/meshes/parking.dae</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.46666667 0.49411765 0.50980392 1</ambient>
+          <diffuse>0.46666667 0.49411765 0.50980392 1</diffuse>
+          <specular>0.04 0.04 0.04 1</specular>
+          <pbr>
+            <metal>
+              <albedo_map>model://island_v06_terrain/materials/textures/parking.png</albedo_map>
+              <metalness>0</metalness>
+              <roughness>0.92</roughness>
+            </metal>
+          </pbr>
+        </material>
+      </visual>
+      <visual name="paint">
+        <cast_shadows>false</cast_shadows>
+        <geometry>
+          <mesh>
+            <uri>model://island_v06_terrain/meshes/paint.dae</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.9372549 0.93333333 0.84705882 1</ambient>
+          <diffuse>0.9372549 0.93333333 0.84705882 1</diffuse>
+          <specular>0.04 0.04 0.04 1</specular>
+        </material>
+      </visual>
+      <visual name="sea">
+        <cast_shadows>false</cast_shadows>
+        <geometry>
+          <mesh>
+            <uri>model://island_v06_terrain/meshes/sea.dae</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.26666667 0.52156863 0.61176471 1</ambient>
+          <diffuse>0.26666667 0.52156863 0.61176471 1</diffuse>
+          <specular>0.04 0.04 0.04 1</specular>
+          <pbr>
+            <metal>
+              <albedo_map>model://island_v06_terrain/materials/textures/sea.png</albedo_map>
+              <metalness>0</metalness>
+              <roughness>0.55</roughness>
+            </metal>
+          </pbr>
+        </material>
+      </visual>
+      <visual name="shore">
+        <cast_shadows>false</cast_shadows>
+        <geometry>
+          <mesh>
+            <uri>model://island_v06_terrain/meshes/shore.dae</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.62352941 0.56078431 0.42745098 1</ambient>
+          <diffuse>0.62352941 0.56078431 0.42745098 1</diffuse>
+          <specular>0.04 0.04 0.04 1</specular>
+          <pbr>
+            <metal>
+              <albedo_map>model://island_v06_terrain/materials/textures/shore.png</albedo_map>
+              <metalness>0</metalness>
+              <roughness>0.92</roughness>
+            </metal>
+          </pbr>
+        </material>
+      </visual>
+      <visual name="trunks">
+        <cast_shadows>true</cast_shadows>
+        <geometry>
+          <mesh>
+            <uri>model://island_v06_terrain/meshes/trunks.dae</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.36862745 0.28627451 0.19607843 1</ambient>
+          <diffuse>0.36862745 0.28627451 0.19607843 1</diffuse>
+          <specular>0.04 0.04 0.04 1</specular>
+        </material>
+      </visual>
+      <visual name="leaves_a">
+        <cast_shadows>true</cast_shadows>
+        <geometry>
+          <mesh>
+            <uri>model://island_v06_terrain/meshes/leaves_a.dae</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.25098039 0.42352941 0.21176471 1</ambient>
+          <diffuse>0.25098039 0.42352941 0.21176471 1</diffuse>
+          <specular>0.04 0.04 0.04 1</specular>
+        </material>
+      </visual>
+      <visual name="leaves_b">
+        <cast_shadows>true</cast_shadows>
+        <geometry>
+          <mesh>
+            <uri>model://island_v06_terrain/meshes/leaves_b.dae</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.34117647 0.50588235 0.23529412 1</ambient>
+          <diffuse>0.34117647 0.50588235 0.23529412 1</diffuse>
+          <specular>0.04 0.04 0.04 1</specular>
+        </material>
+      </visual>
+      <visual name="leaves_c">
+        <cast_shadows>true</cast_shadows>
+        <geometry>
+          <mesh>
+            <uri>model://island_v06_terrain/meshes/leaves_c.dae</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <ambient>0.43137255 0.56078431 0.2745098 1</ambient>
+          <diffuse>0.43137255 0.56078431 0.2745098 1</diffuse>
+          <specular>0.04 0.04 0.04 1</specular>
+        </material>
+      </visual>
+      <collision name="ground">
+        <geometry>
+          <mesh>
+            <uri>model://island_v06_terrain/meshes/ground_collision.dae</uri>
+          </mesh>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>0.9</mu>
+              <mu2>0.9</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <collision name="tree_000">
+        <pose>102.94729 5.2561122 1.3658395 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.24144</radius>
+            <length>2.73168</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_001">
+        <pose>181.60843 79.918824 1.5413606 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.17395</radius>
+            <length>3.08272</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_002">
+        <pose>206.90768 211.47042 1.741337 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.27487</radius>
+            <length>3.48267</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_003">
+        <pose>5.3638973 76.876481 1.9467011 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.24081</radius>
+            <length>3.89340</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_004">
+        <pose>74.840269 126.05604 1.4065118 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.19158</radius>
+            <length>2.81302</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_005">
+        <pose>10.467618 190.90348 1.6068056 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.22168</radius>
+            <length>3.21361</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_006">
+        <pose>147.79188 70.358484 2.0696275 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.27057</radius>
+            <length>4.13925</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_007">
+        <pose>15.54773 10.318368 1.90236 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.17831</radius>
+            <length>3.80472</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_008">
+        <pose>66.354967 192.93516 2.0747837 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.28101</radius>
+            <length>4.14957</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_010">
+        <pose>37.247161 87.463358 2.1903977 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.21388</radius>
+            <length>4.38080</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_011">
+        <pose>193.52962 41.014174 2.1430638 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.24412</radius>
+            <length>4.28613</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_012">
+        <pose>54.124284 172.52696 1.6158947 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.27965</radius>
+            <length>3.23179</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_013">
+        <pose>227.23176 61.43256 1.8065333 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.20905</radius>
+            <length>3.61307</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_014">
+        <pose>146.77497 63.42 1.8959069 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.25816</radius>
+            <length>3.79181</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_015">
+        <pose>137.53837 65.915734 1.877358 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.19649</radius>
+            <length>3.75472</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_016">
+        <pose>128.17034 9.6232119 2.0181385 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.29929</radius>
+            <length>4.03628</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_017">
+        <pose>83.486709 148.48469 1.3968252 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.25775</radius>
+            <length>2.79365</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_018">
+        <pose>141.57985 194.06396 2.1317414 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.18799</radius>
+            <length>4.26348</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_019">
+        <pose>209.26344 5.557669 1.6286863 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.20017</radius>
+            <length>3.25737</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_020">
+        <pose>99.857048 184.04614 2.1966371 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.25145</radius>
+            <length>4.39327</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_021">
+        <pose>162.11752 45.476358 2.0946314 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.25206</radius>
+            <length>4.18926</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_023">
+        <pose>234.75082 28.671037 1.8715914 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.23570</radius>
+            <length>3.74318</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_024">
+        <pose>194.05358 180.0505 2.1826597 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.20971</radius>
+            <length>4.36532</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_025">
+        <pose>162.49697 111.77002 2.0849066 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.25018</radius>
+            <length>4.16981</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_026">
+        <pose>7.6705398 198.38627 2.1291365 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.18854</radius>
+            <length>4.25827</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_028">
+        <pose>80.339464 129.65431 1.4969677 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.17024</radius>
+            <length>2.99394</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_029">
+        <pose>190.83366 88.396812 1.8842099 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.23095</radius>
+            <length>3.76842</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_030">
+        <pose>218.95728 28.874864 2.1038745 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.26744</radius>
+            <length>4.20775</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_032">
+        <pose>146.14109 4.8123614 1.6579962 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.21571</radius>
+            <length>3.31599</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_033">
+        <pose>6.0902692 64.876328 1.794044 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.28724</radius>
+            <length>3.58809</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_034">
+        <pose>190.05235 63.972481 1.3674784 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.23119</radius>
+            <length>2.73496</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_035">
+        <pose>131.32024 157.36109 1.3998703 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.26613</radius>
+            <length>2.79974</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_037">
+        <pose>123.91082 34.583085 2.0714317 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.19482</radius>
+            <length>4.14286</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_038">
+        <pose>128.96912 28.823167 2.0991718 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.23534</radius>
+            <length>4.19834</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_039">
+        <pose>133.81142 194.97727 2.2636371 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.22092</radius>
+            <length>4.52727</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_040">
+        <pose>22.545691 52.024714 2.2389584 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.22147</radius>
+            <length>4.47792</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_041">
+        <pose>129.05286 40.750669 2.2650932 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.21650</radius>
+            <length>4.53019</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_042">
+        <pose>4.4814588 170.10041 1.3881181 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.23821</radius>
+            <length>2.77624</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_043">
+        <pose>216.84133 203.80872 1.3967092 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.27738</radius>
+            <length>2.79342</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_044">
+        <pose>193.43634 74.536533 1.824728 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.28279</radius>
+            <length>3.64946</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_045">
+        <pose>97.617227 22.703701 1.523372 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.28886</radius>
+            <length>3.04674</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_046">
+        <pose>221.65373 10.357147 1.973702 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.25806</radius>
+            <length>3.94740</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_047">
+        <pose>156.80667 214.69677 2.1285235 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.18359</radius>
+            <length>4.25705</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_048">
+        <pose>61.071384 98.503499 2.1860217 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.19265</radius>
+            <length>4.37204</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_049">
+        <pose>4.7183701 134.17383 1.630631 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.19904</radius>
+            <length>3.26126</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_050">
+        <pose>69.465247 174.56358 1.8834228 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.25395</radius>
+            <length>3.76685</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_051">
+        <pose>74.357157 41.43851 2.1027701 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.17306</radius>
+            <length>4.20554</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_052">
+        <pose>26.160739 26.663917 1.3971173 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.19731</radius>
+            <length>2.79423</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_053">
+        <pose>94.735689 43.810729 1.4551855 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.29696</radius>
+            <length>2.91037</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_054">
+        <pose>26.05001 47.736728 1.9239758 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.28253</radius>
+            <length>3.84795</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_055">
+        <pose>48.845797 124.65954 1.8526018 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.20400</radius>
+            <length>3.70520</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_056">
+        <pose>152.15258 5.0150303 1.7509313 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.24746</radius>
+            <length>3.50186</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_057">
+        <pose>219.79159 51.210977 2.0931357 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.19043</radius>
+            <length>4.18627</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_058">
+        <pose>115.219 40.14104 1.9549311 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.20302</radius>
+            <length>3.90986</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_059">
+        <pose>231.35374 187.47557 1.688468 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.25934</radius>
+            <length>3.37694</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_060">
+        <pose>16.550396 46.276296 1.4713507 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.24051</radius>
+            <length>2.94270</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_061">
+        <pose>173.04912 74.253777 2.1774779 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.24947</radius>
+            <length>4.35496</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_062">
+        <pose>135.47794 35.341676 1.6618733 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.21622</radius>
+            <length>3.32375</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_063">
+        <pose>15.171609 52.367018 2.250182 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.18252</radius>
+            <length>4.50036</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_065">
+        <pose>150.64944 31.123972 1.8935778 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.28433</radius>
+            <length>3.78716</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_066">
+        <pose>17.647263 201.23479 2.1151333 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.22010</radius>
+            <length>4.23027</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_067">
+        <pose>103.30343 86.092338 1.900039 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.28254</radius>
+            <length>3.80008</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_068">
+        <pose>45.14308 196.51796 1.4477436 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.21438</radius>
+            <length>2.89549</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_069">
+        <pose>4.7836067 142.60556 1.89075 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.26106</radius>
+            <length>3.78150</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_070">
+        <pose>93.070031 214.41904 2.2556788 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.21855</radius>
+            <length>4.51136</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_071">
+        <pose>129.14533 83.809645 1.423017 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.25597</radius>
+            <length>2.84603</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_072">
+        <pose>191.97964 6.3473578 1.7459845 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.18819</radius>
+            <length>3.49197</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_073">
+        <pose>117.96622 7.1325309 1.3775072 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.29193</radius>
+            <length>2.75501</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_075">
+        <pose>207.10526 148.59805 1.7170957 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.28481</radius>
+            <length>3.43419</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_076">
+        <pose>218.27567 209.0701 1.7291375 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.29505</radius>
+            <length>3.45827</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_077">
+        <pose>213.69648 213.33643 1.8707795 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.27994</radius>
+            <length>3.74156</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_078">
+        <pose>116.1181 34.43361 1.3917061 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.21660</radius>
+            <length>2.78341</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_079">
+        <pose>9.0333755 25.203241 1.8414576 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.21177</radius>
+            <length>3.68292</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_080">
+        <pose>112.21546 86.034066 2.0794305 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.27776</radius>
+            <length>4.15886</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_081">
+        <pose>54.575485 61.452579 1.8278325 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.22658</radius>
+            <length>3.65567</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_082">
+        <pose>19.342277 112.31945 1.464824 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.29040</radius>
+            <length>2.92965</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_083">
+        <pose>39.592123 151.3286 1.476714 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.28181</radius>
+            <length>2.95343</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_084">
+        <pose>5.9291378 40.612487 1.5527552 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.27869</radius>
+            <length>3.10551</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_085">
+        <pose>77.101489 6.8377409 2.2555809 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.20844</radius>
+            <length>4.51116</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_086">
+        <pose>62.359431 93.370109 1.6287377 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.29904</radius>
+            <length>3.25748</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_087">
+        <pose>59.362082 192.43523 2.1904541 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.18338</radius>
+            <length>4.38091</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_088">
+        <pose>108.69124 126.18934 1.8029631 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.27760</radius>
+            <length>3.60593</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_089">
+        <pose>29.111559 16.509764 1.6671252 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.26179</radius>
+            <length>3.33425</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_090">
+        <pose>6.7973976 71.908793 1.5890287 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.29710</radius>
+            <length>3.17806</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_091">
+        <pose>47.29336 185.37816 1.9972705 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.17058</radius>
+            <length>3.99454</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <collision name="tree_092">
+        <pose>232.97599 159.13347 1.814618 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.21190</radius>
+            <length>3.62924</length>
+          </cylinder>
+        </geometry>
+      </collision>
+    </link>
+  </model>
+</sdf>

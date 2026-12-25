@@ -317,12 +317,14 @@ def parse_pose(name, value):
     return pose
 
 
+def add_traffic_signal(world, model_name, pose, argument):
 def add_traffic_signal(world, pose, argument):
     model_name = 'road_signal'
     include = ET.SubElement(world, 'include')
     ET.SubElement(include, 'uri').text = 'model://simple_traffic_light'
     ET.SubElement(include, 'name').text = model_name
     ET.SubElement(include, 'pose').text = ' '.join(map(str, pose))
+
     plugin = ET.SubElement(world, 'plugin', {
         'name': 'TrafficLightPlugin', 'filename': 'traffic_light_plugin',
     })
@@ -357,6 +359,10 @@ def start_simulation(context):
                 'name': name, 'filename': f'ignition-gazebo-{library}-system',
             })
 
+    model_name = 'road_signal'
+    traffic_signal = argument('traffic_signal') == 'true'
+    if traffic_signal:
+        add_traffic_signal(world, model_name, pose, argument)
     traffic_signal = argument('traffic_signal') == 'true'
     if traffic_signal:
         add_traffic_signal(world, pose, argument)
@@ -440,10 +446,13 @@ def start_simulation(context):
         Node(
             package='ros_gz_bridge', executable='parameter_bridge', output='screen',
             arguments=[
+                *([f'{phase}@std_msgs/msg/String[ignition.msgs.StringMsg'] if traffic_signal else []),
                 f'/world/{world_name}/clock@rosgraph_msgs/msg/Clock[ignition.msgs.Clock',
                 *(f'{topic}@sensor_msgs/msg/Image[ignition.msgs.Image' for topic in image_topics),
                 *([f'{phase}@std_msgs/msg/String[ignition.msgs.StringMsg'] if traffic_signal else []),
             ],
+            remappings=[*([(phase, f'{namespace}/phase')] if traffic_signal else []),
+                        (f'/world/{world_name}/clock', '/clock')],
             remappings=[(f'/world/{world_name}/clock', ros_name('/clock')),
                         *([(phase, f'{namespace}/phase')] if traffic_signal else [])],
         ),
@@ -480,6 +489,8 @@ def generate_launch_description():
         DeclareLaunchArgument('world', default_value=str(share / 'model' / 'traffic_light' / 'signal_demo.sdf')),
         DeclareLaunchArgument('prius_sensors', default_value=''),
         DeclareLaunchArgument('prius_pose', default_value='-6 0 0.03 0 0 0'),
+        DeclareLaunchArgument('prius_cameras', default_value='all', choices=['all', 'front']),
+        DeclareLaunchArgument('traffic_signal', default_value='true', choices=['true', 'false']),
         DeclareLaunchArgument('prius_cameras', default_value='all', choices=['all', 'front', 'none']),
         DeclareLaunchArgument('traffic_signal', default_value='true', choices=['true', 'false']),
         DeclareLaunchArgument('route_file', default_value=''),

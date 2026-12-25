@@ -1,0 +1,63 @@
+<?xml version='1.0' encoding='utf-8'?>
+<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1">
+  <asset>
+    <created>2026-12-25T00:00:00Z</created>
+    <modified>2026-12-25T00:00:00Z</modified>
+    <unit meter="1" name="meter" />
+    <up_axis>Z_UP</up_axis>
+  </asset>
+  <library_geometries>
+    <geometry id="parking-geo" name="parking">
+      <mesh>
+        <source id="parking-pos">
+          <float_array id="parking-pos-arr" count="36">38.0909081 36.1359215 0 84.0909119 12.1359224 0 84.0909119 36.1359215 0 84.0909119 12.1359224 0 38.0909081 36.1359215 0 38.0909081 12.1359224 0 160.05455 36.1359215 0 206.05455 12.1359224 0 206.05455 36.1359215 0 206.05455 12.1359224 0 160.05455 36.1359215 0 160.05455 12.1359224 0</float_array>
+          <technique_common>
+            <accessor source="#parking-pos-arr" count="12" stride="3">
+              <param name="X" type="float" />
+              <param name="Y" type="float" />
+              <param name="Z" type="float" />
+            </accessor>
+          </technique_common>
+        </source>
+        <source id="parking-normal">
+          <float_array id="parking-normal-arr" count="36">-0 0 1 -0 0 1 -0 0 1 0 0 1 0 0 1 0 0 1 -0 0 1 -0 0 1 -0 0 1 0 0 1 0 0 1 0 0 1</float_array>
+          <technique_common>
+            <accessor source="#parking-normal-arr" count="12" stride="3">
+              <param name="X" type="float" />
+              <param name="Y" type="float" />
+              <param name="Z" type="float" />
+            </accessor>
+          </technique_common>
+        </source>
+        <source id="parking-uv">
+          <float_array id="parking-uv-arr" count="24">7.61818161 7.2271843 16.8181824 2.42718449 16.8181824 7.2271843 16.8181824 2.42718449 7.61818161 7.2271843 7.61818161 2.42718449 32.01091 7.2271843 41.21091 2.42718449 41.21091 7.2271843 41.21091 2.42718449 32.01091 7.2271843 32.01091 2.42718449</float_array>
+          <technique_common>
+            <accessor source="#parking-uv-arr" count="12" stride="2">
+              <param name="S" type="float" />
+              <param name="T" type="float" />
+            </accessor>
+          </technique_common>
+        </source>
+        <vertices id="parking-verts">
+          <input semantic="POSITION" source="#parking-pos" />
+        </vertices>
+        <triangles count="4">
+          <input semantic="VERTEX" source="#parking-verts" offset="0" />
+          <input semantic="NORMAL" source="#parking-normal" offset="1" />
+          <input semantic="TEXCOORD" source="#parking-uv" offset="2" set="0" />
+          <p>0 0 0 1 1 1 2 2 2 3 3 3 4 4 4 5 5 5 6 6 6 7 7 7 8 8 8 9 9 9 10 10 10 11 11 11</p>
+        </triangles>
+      </mesh>
+    </geometry>
+  </library_geometries>
+  <library_visual_scenes>
+    <visual_scene id="Scene" name="Scene">
+      <node id="parking-node" name="parking" type="NODE">
+        <instance_geometry url="#parking-geo" />
+      </node>
+    </visual_scene>
+  </library_visual_scenes>
+  <scene>
+    <instance_visual_scene url="#Scene" />
+  </scene>
+</COLLADA>
