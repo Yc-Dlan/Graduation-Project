@@ -121,6 +121,8 @@ ros2 launch nav_driver prius_route.launch.py route_file:=/absolute/path/to/bayla
 
 曲率或车身净空校验失败时，俯视图会标出限制位置，右侧显示区段、世界坐标和失败原因。典型操作是沿同一车道把起点或终点挪离弯道与路缘，再重新生成轨迹。
 
+北停车场的 `L092 ↔ J054 ↔ J002 ↔ L002` 使用局部车辆姿态规划。跨界位置随起终点重新计算，并按原有区段顺序逐段验证。停车姿态放不下车时，Qt 会提示并在能找到替代点时标出建议位置，等待手动确认。开始自动驾驶后，橙色线表示车辆实际使用的参考轨迹。所有自主路线均检查规划点之间的车身扫掠范围。
+
 **Stop** 停车，**Close Gazebo** 关闭仿真。自主模式使用 Gazebo 真值里程计、Pure Pursuit 和独立的命令看门狗，避免键盘和自主节点同时控制车辆。日志写入 `ROS_LOG_DIR` 或 `~/.ros/log` 下的 `prius-drive-*.csv`，鼠标悬停在界面底部提示上可查看路径。
 
 从 Qt 启动的每次仿真都有独立的 Gazebo 通信分区和 ROS 名称前缀。命令行并行启动多套路线仿真时，可为每套仿真指定不同的 `session:=prius_run_a` 等名称。此时 ROS 话题和服务前面加上对应的会话名，例如 `/prius_run_a/nav_driver/prius/start`。
@@ -147,6 +149,8 @@ ros2 launch nav_driver prius_route.launch.py gui:=false autonomous:=true \
 | `L012 → J013 → L013 → J015 → J071` | 121.74 m | 0.215 m | 0.169 m | 0 |
 
 停车保护使用 `fault.json` 重跑直线。在速度达到约 0.5 m/s 后，分别调用 `/nav_driver/prius/stop`、暂停本次仿真的 `prius_feedback_bridge` 进程、终止本次仿真的 `prius_route_controller` 进程。验收读取 Gazebo 中实际车辆位姿，要求触发后位移小于 1.35 m 且停车后 1 秒漂移小于 0.03 m。三种实测触发后的位移分别为 0.246 m、0.327 m、0.266 m，停车后的漂移均低于 0.001 m。恢复里程计后，车辆等待重新发出启动指令。
+
+北停车场验证使用同样的流程，`case_name` 依次设为 `parking_near`、`parking_center`、`parking_reverse`，最后在审计命令后加 `--parking`。三条实测停车误差依次为 0.204 m、0.178 m、0.193 m，记录的车身越界采样均为零。另在 `L002` 的 `(-35, 160)` 附近确认了靠路缘选点会被起步前检查拦截。
 
 ### Prius 激光雷达与锥桶测试
 
