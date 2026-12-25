@@ -92,7 +92,65 @@ ros2 run nav_driver baylands_lane_editor
 
 先沿长直道或长弯道标主干道，把面向岔口的一端切到两侧路缘，给路口留出空白。切换到 **Junction** 后选择主路、黄色步道、南北停车场或灰白色铺装，然后点击该地表内的空白区域，界面会预览由已保存主干道边界和实际路缘围出的连续区域，用黄色标出相接边，并列出相邻主干道编号。如果高亮延伸到下一个路口，先补齐缺失的主干道端边。确认后点 **Save junction**，保存为 `J001` 等独立编号。JSON 的 `connections` 保存相邻区段编号 `section_id` 和相接边 `boundary`；连接是几何邻接，后续可以为它补上单向通行和允许转弯动作。 如果闭环由不同地表边界组成，在 **Junction** 模式勾选 **Combine connected surfaces**。预览会跨越实际相接的地表，保存时在 `surfaces` 中列出涉及的地表类型。独立的草地、水面和间隙仍将区域隔开。
 
+在 **Junction actions** 模式下，点击地图或右侧列表中的已保存岔口，选择绿色入口和橙色出口，再选 Follow（沿当前连接自然延续）、Straight（直行）、Turn Left、Turn Right、U-turn（掉头）、Change Lane Left（向左变道）或 Change Lane Right（向右变道）。**Focus entry, junction and exit** 会将三块区域同时纳入视野。**Save action** 把有序的入口和出口及其动作写入该岔口的 `maneuvers`。反向通行允许时，保存会自动补齐缺失的反向动作。左转与右转互换，Follow、Straight、U-turn 和变道在反向保持同一动作。反向经过变道连接时，车头朝向和横向位移同时反转，相对车头的变道侧保持相同。已保存的反向动作若与镜像规则不同，界面会提示核对。选 **Unassigned** 后保存可清除当前方向的动作。
+
 已完成的区段、有效切线和多边形草稿会自动保存到 `src/nav_driver/map/baylands_lanes.json`。也可以用 `--output /path/to/map.json` 管理多份地图，重新打开同一路径可继续标注。JSON 的 `segments` 记录稳定编号、路面类型、选区方式、切线或有序顶点，以及 Polygon 格式的外环和内环。所有坐标均为 `baylands` 世界坐标，单位米。该文件采用本地平面坐标，使用 GeoJSON 形式描述几何。切线围出的区域取决于选定的道路带，每条区段和岔口带有 `direction` 属性，默认 `bidirectional`（双向）。`one_way` 表示单向，启用单向时还需为规划器指定允许的起止方向。
+
+区段级 `vehicle_access` 优先于 `vehicle_access_defaults` 中的路面默认值。`allowed` 表示开放，`review_required` 表示待确认，`destination_only` 表示只能从已标注连接到达，路线在此结束。构建车网时使用 `connections` 中已标注的连接。停车场的对外连接仅保留 `J054`、`J050`、`J060`、`J069` 四个入口，`J071` 从 `J015` 到达，`L081` 和 `L082` 通过 `J011` 接入车网。
+
+### 单辆 Prius 路线预览
+
+```bash
+source install/setup.bash
+ros2 run nav_driver baylands_route
+```
+
+在 Qt 俯视图上选起点和终点，或点击 **Demo route** 查看驶往景观点的示例。规划使用已标注的连接和有向动作。点击右侧动作可跳到对应位置，**Play** 会移动地图上的 Prius 标记。
+
+**Open Gazebo** 会在所选起点生成一辆 Prius，并在场景里绘制整条路线和终点标记。Qt 回放和 Gazebo 路线标记用于预览，Gazebo 内可用 WASD 手动驾驶。**Export JSON** 会保存出生位姿、路线坐标、区段编号和动作序列。可用以下命令在 Gazebo 中重开已导出的路线。
+
+```bash
+ros2 launch nav_driver prius_route.launch.py route_file:=/absolute/path/to/baylands_route.json
+```
+
+### 单辆 Prius 自主驾驶
+
+首次使用先运行 `colcon build --symlink-install --packages-select nav_driver`，随后加载 `install/setup.bash`。
+
+在同一个 Qt 窗口选点，或点击 **Demo route**，然后点击 **Start autonomous drive**。该按钮会重新生成并校验可跟踪轨迹，以约 1 m/s 的速度上限在 Gazebo 闭环行驶。选点太靠近路缘或转弯半径不足时，界面显示需要调整的区段。已打开手动试驾时，先关闭该 Gazebo 实例。
+
+曲率或车身净空校验失败时，俯视图会标出限制位置，右侧显示区段、世界坐标和失败原因。典型操作是沿同一车道把起点或终点挪离弯道与路缘，再重新生成轨迹。
+
+北停车场的 `L092 ↔ J054 ↔ J002 ↔ L002` 使用局部车辆姿态规划。跨界位置随起终点重新计算，并按原有区段顺序逐段验证。停车姿态放不下车时，Qt 会提示并在能找到替代点时标出建议位置，等待手动确认。开始自动驾驶后，橙色线表示车辆实际使用的参考轨迹。所有自主路线均检查规划点之间的车身扫掠范围。
+
+**Stop** 停车，**Close Gazebo** 关闭仿真。自主模式使用 Gazebo 真值里程计、Pure Pursuit 和独立的命令看门狗，避免键盘和自主节点同时控制车辆。日志写入 `ROS_LOG_DIR` 或 `~/.ros/log` 下的 `prius-drive-*.csv`，鼠标悬停在界面底部提示上可查看路径。
+
+从 Qt 启动的每次仿真都有独立的 Gazebo 通信分区和 ROS 名称前缀。命令行并行启动多套路线仿真时，可为每套仿真指定不同的 `session:=prius_run_a` 等名称。此时 ROS 话题和服务前面加上对应的会话名，例如 `/prius_run_a/nav_driver/prius/start`。
+
+#### 复跑验证
+
+```bash
+source install/setup.bash
+python3 src/nav_driver/tools/prius_validation_routes.py log/prius-validation
+case_name=straight  # 依次使用 straight、curve、demo
+ros2 launch nav_driver prius_route.launch.py gui:=false autonomous:=true \
+  route_file:="$PWD/log/prius-validation/$case_name.json" \
+  drive_log:="$PWD/log/prius-validation/$case_name.csv"
+```
+
+另开终端加载同一工作区，调用 `ros2 service call /nav_driver/prius/start std_srvs/srv/Trigger '{}'` 启动。CSV 出现 `arrived` 后关闭这一轮仿真，再运行下一轮。全部完成后运行 `python3 src/nav_driver/tools/prius_validation_routes.py log/prius-validation --audit`。
+
+通过标准为末速低于 0.08 m/s、终点误差低于 0.35 m、最大横向误差低于 0.35 m，且记录的车辆轮廓始终在路线允许区域内。直线案例增加了 0.11 rad 的初始航向偏差。
+
+| Gazebo 实测路线 | 里程 | 最大横向误差 | 停车误差 | 车身越界采样 |
+| --- | ---: | ---: | ---: | ---: |
+| `L012` 直线 | 12.00 m | 0.074 m | 0.161 m | 0 |
+| `L005 → J004` 缓弯 | 39.85 m | 0.050 m | 0.157 m | 0 |
+| `L012 → J013 → L013 → J015 → J071` | 121.74 m | 0.215 m | 0.169 m | 0 |
+
+停车保护使用 `fault.json` 重跑直线。在速度达到约 0.5 m/s 后，分别调用 `/nav_driver/prius/stop`、暂停本次仿真的 `prius_feedback_bridge` 进程、终止本次仿真的 `prius_route_controller` 进程。验收读取 Gazebo 中实际车辆位姿，要求触发后位移小于 1.35 m 且停车后 1 秒漂移小于 0.03 m。三种实测触发后的位移分别为 0.246 m、0.327 m、0.266 m，停车后的漂移均低于 0.001 m。恢复里程计后，车辆等待重新发出启动指令。
+
+北停车场验证使用同样的流程，`case_name` 依次设为 `parking_near`、`parking_center`、`parking_reverse`，最后在审计命令后加 `--parking`。三条实测停车误差依次为 0.204 m、0.178 m、0.193 m，记录的车身越界采样均为零。另在 `L002` 的 `(-35, 160)` 附近确认了靠路缘选点会被起步前检查拦截。
 
 ### Prius 激光雷达与锥桶测试
 

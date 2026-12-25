@@ -13,6 +13,14 @@ from shapely.ops import polygonize, unary_union
 
 EPSILON = 0.0001  # Metres, for noding intersections against the source boundary.
 DEFAULT_DIRECTION = 'bidirectional'
+DESTINATION_ONLY = 'destination_only'
+JUNCTION_ACTIONS = (
+    'FOLLOW', 'STRAIGHT', 'TURN_LEFT', 'TURN_RIGHT', 'U_TURN',
+    'CHANGE_LANE_LEFT', 'CHANGE_LANE_RIGHT',
+)
+# Reversing a lane change flips both the heading and the lateral displacement,
+# so the side relative to the vehicle remains the same.
+REVERSED_TURNS = {'TURN_LEFT': 'TURN_RIGHT', 'TURN_RIGHT': 'TURN_LEFT'}
 
 
 def parts(geometry, kind):
@@ -117,6 +125,50 @@ class LaneDocument:
 
     def commit(self, cut, region):
         return self.save_section(region, cuts=[self.pending['cut'], cut], method='two_cuts')
+
+    def junction_edges(self, junction):
+        """Return the shared edges, including links recorded on adjacent junctions."""
+        edges = {item['section_id']: item['boundary'] for item in junction['connections']}
+        for entry in self.segments:
+            for connection in entry.get('connections', []):
+                if connection['section_id'] == junction['id']:
+                    edges.setdefault(entry['id'], connection['boundary'])
+        return {entry['id']: edges[entry['id']] for entry in self.segments
+                if entry['id'] != junction['id'] and entry['id'] in edges}
+
+    def junction_maneuver_sections(self, junction):
+        """Return the permitted entry and exit IDs for through maneuvers."""
+        if junction.get('vehicle_access') == DESTINATION_ONLY:
+            return [], []
+        exits = list(self.junction_edges(junction))
+        entries = [entry['id'] for entry in self.segments
+                   if entry['id'] in exits and entry.get('vehicle_access') != DESTINATION_ONLY]
+        return entries, exits
+
+    def set_maneuver(self, junction_id, entry_id, exit_id, action):
+        junction = next((entry for entry in self.segments if entry['id'] == junction_id
+                         and entry.get('method') == 'junction'), None)
+        if junction is None:
+            raise ValueError('Choose a saved junction.')
+        entries, exits = self.junction_maneuver_sections(junction)
+        if entry_id == exit_id or entry_id not in entries or exit_id not in exits:
+            raise ValueError('Choose a permitted entry and a different permitted exit.')
+        if action is not None and action not in JUNCTION_ACTIONS:
+            raise ValueError('Choose a supported junction action.')
+        maneuvers = [item for item in junction.get('maneuvers', [])
+                     if (item['from'], item['to']) != (entry_id, exit_id)]
+        expected_reverse = actual_reverse = None
+        if action is not None:
+            maneuvers.append({'from': entry_id, 'to': exit_id, 'action': action})
+        if action is not None and exit_id in entries:
+            expected_reverse = REVERSED_TURNS.get(action, action)
+            actual_reverse = next((item['action'] for item in maneuvers
+                                   if (item['from'], item['to']) == (exit_id, entry_id)), None)
+            if actual_reverse is None:
+                maneuvers.append({'from': exit_id, 'to': entry_id, 'action': expected_reverse})
+        updated = {**junction, 'maneuvers': maneuvers}
+        self.save(segments=[updated if entry is junction else entry for entry in self.segments])
+        return expected_reverse, actual_reverse
 
     def undo_last_section(self):
         remaining = self.segments[:-1]

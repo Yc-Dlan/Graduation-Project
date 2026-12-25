@@ -1,5 +1,6 @@
 """Run the traffic signal in an empty scene or in a supplied SDF world."""
 
+import json
 import math
 import os
 from pathlib import Path
@@ -12,13 +13,17 @@ from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import (
     AppendEnvironmentVariable, DeclareLaunchArgument, EmitEvent, ExecuteProcess,
-    OpaqueFunction, RegisterEventHandler,
+    OpaqueFunction, RegisterEventHandler, SetEnvironmentVariable,
 )
 from launch.event_handlers import OnProcessExit
 from launch.events import Shutdown
 from launch.logging import get_logger
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+
+from .baylands_terrain import BaylandsTerrain
+from .prius_autonomy import COMMAND_TOPIC, ODOMETRY, REQUEST_TOPIC, START_SERVICE, STATUS_TOPIC, STOP_SERVICE
+from .prius_trajectory import STEERING_LIMIT, WHEELBASE
 
 
 def fuel_model(model, url):
@@ -59,6 +64,7 @@ def fuel_model(model, url):
 
 def prepare_baylands_assets(world, directory):
     """Resolve the PX4 world's two Fuel models with Fortress-compatible SDF."""
+    terrain_source = None
     for include in world.findall('include'):
         uri = include.find('uri')
         if uri is None or not uri.text:
@@ -71,6 +77,8 @@ def prepare_baylands_assets(world, directory):
         source = fuel_model(model, url.geturl())
         asset = ET.parse(source)
         if model == 'baylands':
+            offset = tuple(map(float, include.findtext('pose', '0 0 0').split()[:3]))
+            terrain_source = source.parent / 'media' / 'baylands_03.DAE', offset
             # Fortress does not resolve self-references in this Fuel mesh.
             for resource in asset.iter('uri'):
                 prefix = 'model://baylands/'
@@ -92,6 +100,7 @@ def prepare_baylands_assets(world, directory):
                 (local / entry.name).symlink_to(entry, target_is_directory=entry.is_dir())
         asset.write(local / source.name, encoding='utf-8', xml_declaration=True)
         uri.text = str(local)
+    return terrain_source
 
 
 def add_baylands_centerlines(world):
@@ -107,7 +116,54 @@ def add_baylands_centerlines(world):
         ET.SubElement(mesh, 'uri').text = str(meshes / f'{surface}.obj')
 
 
-def prepare_prius(world, sensors_path, pose, directions, lidar_topic=None):
+def add_route_overlay(world, route_file, terrain, autonomous=False):
+    route = json.loads(Path(route_file).expanduser().read_text())
+    trajectory = route['trajectory'] if autonomous else None
+    points = [sample[1:3] for sample in trajectory] if autonomous else route['points']
+    if (route.get('frame_id') != 'baylands' or route.get('vehicle') != 'prius'
+            or len(points) < 2
+            or any(len(point) != 2 or not all(math.isfinite(v) for v in point) for point in points)):
+        raise ValueError('Expected a Baylands Prius route with at least two finite XY points')
+    spawn = route['spawn']
+    pose = [spawn['x'], spawn['y'], spawn['z'], 0, 0, spawn['yaw_rad']]
+    if not all(math.isfinite(v) for v in pose) or list(points[0]) != pose[:2]:
+        raise ValueError('The Prius spawn must be finite and match the first route point')
+
+    model = ET.SubElement(world, 'model', {'name': 'prius_planned_route'})
+    ET.SubElement(model, 'static').text = 'true'
+    link = ET.SubElement(model, 'link', {'name': 'markers'})
+
+    def marker(name, x, y, z, yaw, size, color, pitch=0):
+        visual = ET.SubElement(link, 'visual', {'name': name})
+        ET.SubElement(visual, 'pose').text = f'{x} {y} {z} 0 {pitch} {yaw}'
+        ET.SubElement(visual, 'cast_shadows').text = 'false'
+        box = ET.SubElement(ET.SubElement(visual, 'geometry'), 'box')
+        ET.SubElement(box, 'size').text = size
+        material = ET.SubElement(visual, 'material')
+        for field in ('ambient', 'diffuse', 'emissive'):
+            ET.SubElement(material, field).text = color
+
+    for i, ((x, y), (nx, ny)) in enumerate(zip(points, points[1:])):
+        length = math.hypot(nx - x, ny - y)
+        if length <= 0.001:
+            continue
+        samples = math.ceil(length / 2)
+        dx, dy = (nx - x) / samples, (ny - y) / samples
+        yaw = math.atan2(dy, dx)
+        z = terrain.height((x, y))
+        for j in range(samples):
+            end_z = terrain.height((x + (j + 1) * dx, y + (j + 1) * dy))
+            size = math.hypot(length / samples, end_z - z)
+            marker(f'route_{i}_{j}', x + (j + 0.5) * dx, y + (j + 0.5) * dy,
+                   (z + end_z) / 2 + 0.09, yaw, f'{size} 0.28 0.04', '0.10 0.85 0.64 1',
+                   pitch=math.atan2(z - end_z, length / samples))
+            z = end_z
+    marker('start', *points[0], terrain.height(points[0]) + 0.10, 0, '1.2 1.2 0.06', '0.10 0.85 0.64 1')
+    marker('goal', *points[-1], terrain.height(points[-1]) + 0.60, 0, '0.32 0.32 1.2', '1 0.55 0.10 1')
+    return pose
+
+
+def prepare_prius(world, sensors_path, pose, directions, lidar_topic=None, autonomous=False):
     """Adapt the supplied Prius to Fortress's revolute-joint steering system."""
     sensors = ET.parse(Path(sensors_path).expanduser()).getroot().find('model/link')
     base_url = 'https://fuel.gazebosim.org/1.0/OpenRobotics/models/Prius Hybrid'
@@ -164,15 +220,15 @@ def prepare_prius(world, sensors_path, pose, directions, lidar_topic=None):
             ET.SubElement(axis, 'xyz').text = axis_vector
             if name == steering_joint:
                 limit = ET.SubElement(axis, 'limit')
-                ET.SubElement(limit, 'lower').text = '-0.5'
-                ET.SubElement(limit, 'upper').text = '0.5'
+                ET.SubElement(limit, 'lower').text = str(-STEERING_LIMIT)
+                ET.SubElement(limit, 'upper').text = str(STEERING_LIMIT)
                 ET.SubElement(limit, 'effort').text = '1000000'
         ET.SubElement(steering, f'{side}_joint').text = f'rear_{side}_wheel_joint'
         ET.SubElement(steering, f'{side}_steering_joint').text = steering_joint
 
     for name, value in {
-        'wheel_base': '2.86', 'wheel_separation': '1.572', 'kingpin_width': '1.52',
-        'wheel_radius': '0.31265', 'steering_limit': '0.5',
+        'wheel_base': str(WHEELBASE), 'wheel_separation': '1.572', 'kingpin_width': '1.52',
+        'wheel_radius': '0.31265', 'steering_limit': str(STEERING_LIMIT),
         'min_acceleration': '-2', 'max_acceleration': '2',
     }.items():
         ET.SubElement(steering, name).text = value
@@ -200,11 +256,26 @@ def prepare_prius(world, sensors_path, pose, directions, lidar_topic=None):
         lidar.find('update_rate').text = '10'
         chassis.append(lidar)
     world.append(car)
-    sensor_system = ET.SubElement(world, 'plugin', {
-        'filename': 'ignition-gazebo-sensors-system',
-        'name': 'ignition::gazebo::systems::Sensors',
-    })
-    ET.SubElement(sensor_system, 'render_engine').text = 'ogre2'
+    if autonomous:
+        odometry = ET.SubElement(car, 'plugin', {
+            'filename': 'ignition-gazebo-odometry-publisher-system',
+            'name': 'ignition::gazebo::systems::OdometryPublisher',
+        })
+        for field, value in {
+            'odom_frame': 'baylands', 'robot_base_frame': 'prius',
+            'odom_topic': '/model/prius/ground_truth',
+            'odom_publish_frequency': '30', 'dimensions': '3',
+        }.items():
+            ET.SubElement(odometry, field).text = value
+    if image_topics or lidar_topic:
+        sensor_system = ET.SubElement(world, 'plugin', {
+            'filename': 'ignition-gazebo-sensors-system',
+            'name': 'ignition::gazebo::systems::Sensors',
+        })
+        ET.SubElement(sensor_system, 'render_engine').text = 'ogre2'
+
+    if autonomous:
+        return image_topics
 
     # Gazebo's KeyPublisher sends ASCII for letter keys and Qt codes for arrows.
     for keys, velocity, yaw_rate in (
@@ -247,6 +318,8 @@ def parse_pose(name, value):
 
 
 def add_traffic_signal(world, model_name, pose, argument):
+def add_traffic_signal(world, pose, argument):
+    model_name = 'road_signal'
     include = ET.SubElement(world, 'include')
     ET.SubElement(include, 'uri').text = 'model://simple_traffic_light'
     ET.SubElement(include, 'name').text = model_name
@@ -290,14 +363,36 @@ def start_simulation(context):
     traffic_signal = argument('traffic_signal') == 'true'
     if traffic_signal:
         add_traffic_signal(world, model_name, pose, argument)
+    traffic_signal = argument('traffic_signal') == 'true'
+    if traffic_signal:
+        add_traffic_signal(world, pose, argument)
 
     prius_sensors = argument('prius_sensors')
+    route_file = argument('route_file')
+    autonomous = argument('autonomous') == 'true'
+    session = argument('session')
+    if session and (not session.isidentifier() or not session.isascii() or session[0] == '_'):
+        raise ValueError('session requires an ASCII ROS name starting with a letter')
+
+    def ros_name(topic):
+        return f'/{session}{topic}' if session else topic
+    if autonomous and not route_file:
+        raise ValueError('Autonomous Prius mode requires a route file')
+    if route_file and (world_name != 'baylands' or not prius_sensors):
+        raise ValueError('A route file requires a Prius in the Baylands world')
+    directory = TemporaryDirectory(prefix='nav-driver-')
+    terrain_source = prepare_baylands_assets(world, Path(directory.name))
     image_topics = []
     if prius_sensors:
-        prius_pose = parse_pose('prius_pose', argument('prius_pose'))
-        directions = ('front',) if argument('prius_cameras') == 'front' else (
-            'front', 'back', 'left', 'right')
-        image_topics = prepare_prius(world, prius_sensors, prius_pose, directions)
+        if route_file:
+            if terrain_source is None:
+                raise ValueError('The route preview requires the Baylands Fuel terrain')
+            prius_pose = add_route_overlay(world, route_file, BaylandsTerrain(*terrain_source), autonomous)
+        else:
+            prius_pose = parse_pose('prius_pose', argument('prius_pose'))
+        directions = {'none': (), 'front': ('front',), 'all': ('front', 'back', 'left', 'right')}[
+            argument('prius_cameras')]
+        image_topics = prepare_prius(world, prius_sensors, prius_pose, directions, autonomous=autonomous)
 
     if world.find('gui') is None:
         x, y, z, _, _, yaw = pose
@@ -311,7 +406,7 @@ def start_simulation(context):
         dy = 6 * math.cos(yaw) - 3 * math.sin(yaw)
         camera_pose = (x + dx, y + dy, z + 3, 0,
                        math.atan2(3, math.hypot(dx, dy)), math.atan2(-dy, -dx))
-        if image_topics:
+        if prius_sensors:
             x, y, z, _, _, yaw = prius_pose
             dx = -6 * math.cos(yaw) + 4 * math.sin(yaw)
             dy = -6 * math.sin(yaw) - 4 * math.cos(yaw)
@@ -319,15 +414,14 @@ def start_simulation(context):
                            math.atan2(3.6, math.hypot(dx, dy)), math.atan2(-dy, -dx))
         ET.SubElement(scene, 'camera_pose').text = ' '.join(map(str, camera_pose))
         add_floating_gui_plugins(gui, 'GzSceneManager', 'InteractiveViewControl')
-        if image_topics:
+        if prius_sensors and not autonomous:
             add_floating_gui_plugins(gui, 'KeyPublisher')
+        if image_topics:
             display = ET.SubElement(gui, 'plugin', {'filename': 'ImageDisplay', 'name': 'Front camera'})
             ET.SubElement(display, 'topic').text = image_topics[0]
             settings = ET.SubElement(display, 'ignition-gui')
             ET.SubElement(settings, 'property', {'type': 'string', 'key': 'state'}).text = 'docked'
 
-    directory = TemporaryDirectory(prefix='traffic-light-')
-    prepare_baylands_assets(world, Path(directory.name))
     if argument('centerlines') == 'true':
         if world_name != 'baylands':
             raise ValueError('centerlines:=true requires the Baylands world')
@@ -339,9 +433,10 @@ def start_simulation(context):
     if argument('gui').lower() == 'false':
         options.append('-s')
     gazebo = ExecuteProcess(cmd=[*options, str(generated)], output='screen')
-    phase = f'/world/{world_name}/traffic_lights/{model_name}/phase'
+    phase = f'/world/{world_name}/traffic_lights/road_signal/phase'
     namespace = '/traffic_lights/road_signal'
     actions = [
+        *([SetEnvironmentVariable('IGN_PARTITION', session)] if session else []),
         AppendEnvironmentVariable('IGN_GAZEBO_RESOURCE_PATH', str(source.parent)),
         RegisterEventHandler(OnProcessExit(target_action=gazebo, on_exit=[
             OpaqueFunction(function=lambda _: directory.cleanup()),
@@ -354,9 +449,12 @@ def start_simulation(context):
                 *([f'{phase}@std_msgs/msg/String[ignition.msgs.StringMsg'] if traffic_signal else []),
                 f'/world/{world_name}/clock@rosgraph_msgs/msg/Clock[ignition.msgs.Clock',
                 *(f'{topic}@sensor_msgs/msg/Image[ignition.msgs.Image' for topic in image_topics),
+                *([f'{phase}@std_msgs/msg/String[ignition.msgs.StringMsg'] if traffic_signal else []),
             ],
             remappings=[*([(phase, f'{namespace}/phase')] if traffic_signal else []),
                         (f'/world/{world_name}/clock', '/clock')],
+            remappings=[(f'/world/{world_name}/clock', ros_name('/clock')),
+                        *([(phase, f'{namespace}/phase')] if traffic_signal else [])],
         ),
     ]
     if traffic_signal:
@@ -364,6 +462,24 @@ def start_simulation(context):
             package='traffic_light_plugin', executable='traffic_light_state',
             namespace=namespace, output='screen',
         ))
+    if autonomous:
+        actions.extend([
+            Node(package='ros_gz_bridge', executable='parameter_bridge', name='prius_feedback_bridge',
+                 output='screen', arguments=[
+                     f'{ODOMETRY}@nav_msgs/msg/Odometry[ignition.msgs.Odometry',
+                 ], remappings=[(ODOMETRY, ros_name(ODOMETRY))] if session else []),
+            Node(package='ros_gz_bridge', executable='parameter_bridge', name='prius_command_bridge',
+                 output='screen', arguments=[
+                     f'{COMMAND_TOPIC}@geometry_msgs/msg/Twist]ignition.msgs.Twist',
+                 ], remappings=[(COMMAND_TOPIC, ros_name(COMMAND_TOPIC))] if session else []),
+            Node(package='nav_driver', executable='prius_command_guard', output='screen',
+                 remappings=[(topic, ros_name(topic)) for topic in
+                             (ODOMETRY, COMMAND_TOPIC, REQUEST_TOPIC)] if session else []),
+            Node(package='nav_driver', executable='prius_route_controller', output='screen',
+                 arguments=[route_file, argument('drive_log')],
+                 remappings=[(topic, ros_name(topic)) for topic in
+                             (ODOMETRY, REQUEST_TOPIC, START_SERVICE, STOP_SERVICE, STATUS_TOPIC)] if session else []),
+        ])
     return actions
 
 
@@ -375,6 +491,12 @@ def generate_launch_description():
         DeclareLaunchArgument('prius_pose', default_value='-6 0 0.03 0 0 0'),
         DeclareLaunchArgument('prius_cameras', default_value='all', choices=['all', 'front']),
         DeclareLaunchArgument('traffic_signal', default_value='true', choices=['true', 'false']),
+        DeclareLaunchArgument('prius_cameras', default_value='all', choices=['all', 'front', 'none']),
+        DeclareLaunchArgument('traffic_signal', default_value='true', choices=['true', 'false']),
+        DeclareLaunchArgument('route_file', default_value=''),
+        DeclareLaunchArgument('autonomous', default_value='false', choices=['true', 'false']),
+        DeclareLaunchArgument('drive_log', default_value=''),
+        DeclareLaunchArgument('session', default_value=''),
         DeclareLaunchArgument('pose', default_value='0 0 1.5 0 0 0'),
         DeclareLaunchArgument('gui', default_value='true', choices=['true', 'false']),
         DeclareLaunchArgument('centerlines', default_value='false', choices=['true', 'false']),

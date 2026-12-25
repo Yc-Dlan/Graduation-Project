@@ -384,7 +384,39 @@
         }
       ],
       "area_m2": 63.832,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L003",
+          "to": "L002",
+          "action": "FOLLOW"
+        },
+        {
+          "from": "L002",
+          "to": "L003",
+          "action": "FOLLOW"
+        },
+        {
+          "from": "L002",
+          "to": "J040",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "J040",
+          "to": "L002",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L003",
+          "to": "J040",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "J040",
+          "to": "L003",
+          "action": "TURN_LEFT"
+        }
+      ]
     },
     {
       "id": "J002",
@@ -613,7 +645,39 @@
         }
       ],
       "area_m2": 76.748,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L001",
+          "to": "L002",
+          "action": "FOLLOW"
+        },
+        {
+          "from": "L002",
+          "to": "L001",
+          "action": "FOLLOW"
+        },
+        {
+          "from": "L001",
+          "to": "J054",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "J054",
+          "to": "L001",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L002",
+          "to": "J054",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "J054",
+          "to": "L002",
+          "action": "STRAIGHT"
+        }
+      ]
     },
     {
       "id": "L004",
@@ -5078,7 +5142,39 @@
         }
       ],
       "area_m2": 61.446,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L004",
+          "to": "L005",
+          "action": "FOLLOW"
+        },
+        {
+          "from": "L005",
+          "to": "L004",
+          "action": "FOLLOW"
+        },
+        {
+          "from": "L004",
+          "to": "J060",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "J060",
+          "to": "L004",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L005",
+          "to": "J060",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "J060",
+          "to": "L005",
+          "action": "TURN_RIGHT"
+        }
+      ]
     },
     {
       "id": "J004",
@@ -5195,7 +5291,39 @@
         }
       ],
       "area_m2": 29.898,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L005",
+          "to": "L006",
+          "action": "FOLLOW"
+        },
+        {
+          "from": "L006",
+          "to": "L005",
+          "action": "FOLLOW"
+        },
+        {
+          "from": "L005",
+          "to": "J042",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "J042",
+          "to": "L005",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L006",
+          "to": "J042",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "J042",
+          "to": "L006",
+          "action": "TURN_LEFT"
+        }
+      ]
     },
     {
       "id": "J005",
@@ -5312,7 +5440,39 @@
         }
       ],
       "area_m2": 29.735,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L006",
+          "to": "L007",
+          "action": "FOLLOW"
+        },
+        {
+          "from": "L007",
+          "to": "L006",
+          "action": "FOLLOW"
+        },
+        {
+          "from": "L006",
+          "to": "J043",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "J043",
+          "to": "L006",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L007",
+          "to": "J043",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "J043",
+          "to": "L007",
+          "action": "TURN_LEFT"
+        }
+      ]
     },
     {
       "id": "J006",
@@ -5437,7 +5597,39 @@
         }
       ],
       "area_m2": 31.744,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L007",
+          "to": "L008",
+          "action": "FOLLOW"
+        },
+        {
+          "from": "L008",
+          "to": "L007",
+          "action": "FOLLOW"
+        },
+        {
+          "from": "L007",
+          "to": "J044",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "J044",
+          "to": "L007",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L008",
+          "to": "J044",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "J044",
+          "to": "L008",
+          "action": "TURN_LEFT"
+        }
+      ]
     },
     {
       "id": "J007",
@@ -5546,7 +5738,39 @@
         }
       ],
       "area_m2": 30.437,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L008",
+          "to": "L009",
+          "action": "FOLLOW"
+        },
+        {
+          "from": "L009",
+          "to": "L008",
+          "action": "FOLLOW"
+        },
+        {
+          "from": "L008",
+          "to": "J045",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "J045",
+          "to": "L008",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L009",
+          "to": "J045",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "J045",
+          "to": "L009",
+          "action": "TURN_LEFT"
+        }
+      ]
     },
     {
       "id": "J008",
@@ -5663,7 +5887,39 @@
         }
       ],
       "area_m2": 30.714,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L009",
+          "to": "L010",
+          "action": "FOLLOW"
+        },
+        {
+          "from": "L010",
+          "to": "L009",
+          "action": "FOLLOW"
+        },
+        {
+          "from": "L009",
+          "to": "J046",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "J046",
+          "to": "L009",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L010",
+          "to": "J046",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "J046",
+          "to": "L010",
+          "action": "TURN_LEFT"
+        }
+      ]
     },
     {
       "id": "J009",
@@ -5752,7 +6008,69 @@
         }
       ],
       "area_m2": 30.065,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L010",
+          "to": "L011",
+          "action": "FOLLOW"
+        },
+        {
+          "from": "L011",
+          "to": "L010",
+          "action": "FOLLOW"
+        },
+        {
+          "from": "L010",
+          "to": "J047",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "J047",
+          "to": "L010",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L010",
+          "to": "J048",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "J048",
+          "to": "L010",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L011",
+          "to": "J047",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "J047",
+          "to": "L011",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L011",
+          "to": "J048",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "J048",
+          "to": "L011",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "J047",
+          "to": "J048",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "J048",
+          "to": "J047",
+          "action": "STRAIGHT"
+        }
+      ]
     },
     {
       "id": "L012",
@@ -6241,7 +6559,39 @@
         }
       ],
       "area_m2": 63.982,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L004",
+          "to": "L012",
+          "action": "FOLLOW"
+        },
+        {
+          "from": "L012",
+          "to": "L004",
+          "action": "FOLLOW"
+        },
+        {
+          "from": "L004",
+          "to": "J069",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "J069",
+          "to": "L004",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L012",
+          "to": "J069",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "J069",
+          "to": "L012",
+          "action": "TURN_LEFT"
+        }
+      ]
     },
     {
       "id": "L013",
@@ -8187,10 +8537,206 @@
               ]
             ]
           }
+        },
+        {
+          "section_id": "L081",
+          "boundary": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                -58.69405337645474,
+                4.8084335349865865
+              ],
+              [
+                -58.685648716290075,
+                4.790690363527847
+              ],
+              [
+                -69.1290301911166,
+                -0.2512953793827434
+              ]
+            ]
+          }
+        },
+        {
+          "section_id": "L082",
+          "boundary": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                -76.35102740669697,
+                12.211938803439551
+              ],
+              [
+                -76.3585611090354,
+                12.230521935874354
+              ],
+              [
+                -66.62666009306008,
+                17.019585539036218
+              ],
+              [
+                -66.61740620038233,
+                17.00184891140386
+              ]
+            ]
+          }
         }
       ],
       "area_m2": 146.645,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L014",
+          "to": "L015",
+          "action": "U_TURN"
+        },
+        {
+          "from": "L015",
+          "to": "L014",
+          "action": "U_TURN"
+        },
+        {
+          "from": "L014",
+          "to": "L016",
+          "action": "FOLLOW"
+        },
+        {
+          "from": "L016",
+          "to": "L014",
+          "action": "FOLLOW"
+        },
+        {
+          "from": "L014",
+          "to": "L017",
+          "action": "CHANGE_LANE_RIGHT"
+        },
+        {
+          "from": "L017",
+          "to": "L014",
+          "action": "CHANGE_LANE_RIGHT"
+        },
+        {
+          "from": "L015",
+          "to": "L016",
+          "action": "CHANGE_LANE_LEFT"
+        },
+        {
+          "from": "L016",
+          "to": "L015",
+          "action": "CHANGE_LANE_LEFT"
+        },
+        {
+          "from": "L015",
+          "to": "L017",
+          "action": "FOLLOW"
+        },
+        {
+          "from": "L017",
+          "to": "L015",
+          "action": "FOLLOW"
+        },
+        {
+          "from": "L016",
+          "to": "L017",
+          "action": "U_TURN"
+        },
+        {
+          "from": "L017",
+          "to": "L016",
+          "action": "U_TURN"
+        },
+        {
+          "from": "L014",
+          "to": "L081",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L081",
+          "to": "L014",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L015",
+          "to": "L081",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L081",
+          "to": "L015",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L016",
+          "to": "L081",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L081",
+          "to": "L016",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L017",
+          "to": "L081",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L081",
+          "to": "L017",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L014",
+          "to": "L082",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L082",
+          "to": "L014",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L015",
+          "to": "L082",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L082",
+          "to": "L015",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L016",
+          "to": "L082",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L082",
+          "to": "L016",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L017",
+          "to": "L082",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L082",
+          "to": "L017",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L081",
+          "to": "L082",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L082",
+          "to": "L081",
+          "action": "STRAIGHT"
+        }
+      ]
     },
     {
       "id": "J012",
@@ -8371,7 +8917,19 @@
         }
       ],
       "area_m2": 125.676,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L014",
+          "to": "L015",
+          "action": "U_TURN"
+        },
+        {
+          "from": "L015",
+          "to": "L014",
+          "action": "U_TURN"
+        }
+      ]
     },
     {
       "id": "J013",
@@ -8781,10 +9339,133 @@
               ]
             ]
           }
+        },
+        {
+          "section_id": "L111",
+          "boundary": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                -8.217964389677451,
+                21.801156502040207
+              ],
+              [
+                -12.127,
+                29.609
+              ],
+              [
+                -19.34994663222503,
+                44.01508404117795
+              ]
+            ]
+          },
+          "action": "STRAIGHT"
         }
       ],
       "area_m2": 401.97,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L012",
+          "to": "L013",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L013",
+          "to": "L012",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L012",
+          "to": "L016",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L016",
+          "to": "L012",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L017",
+          "to": "L012",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L012",
+          "to": "L017",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L013",
+          "to": "L016",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L016",
+          "to": "L013",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L013",
+          "to": "L017",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L017",
+          "to": "L013",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L016",
+          "to": "L017",
+          "action": "U_TURN"
+        },
+        {
+          "from": "L017",
+          "to": "L016",
+          "action": "U_TURN"
+        },
+        {
+          "from": "L111",
+          "to": "L012",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L013",
+          "to": "L111",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L111",
+          "to": "L013",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L016",
+          "to": "L111",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L111",
+          "to": "L016",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L111",
+          "to": "L017",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L017",
+          "to": "L111",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L012",
+          "to": "L111",
+          "action": "TURN_RIGHT"
+        }
+      ]
     },
     {
       "id": "L018",
@@ -9029,7 +9710,39 @@
         }
       ],
       "area_m2": 48.736,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L001",
+          "to": "L018",
+          "action": "FOLLOW"
+        },
+        {
+          "from": "L018",
+          "to": "L001",
+          "action": "FOLLOW"
+        },
+        {
+          "from": "L001",
+          "to": "J050",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "J050",
+          "to": "L001",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L018",
+          "to": "J050",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "J050",
+          "to": "L018",
+          "action": "TURN_RIGHT"
+        }
+      ]
     },
     {
       "id": "J015",
@@ -9234,7 +9947,29 @@
         }
       ],
       "area_m2": 111.64,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L013",
+          "to": "L018",
+          "action": "FOLLOW"
+        },
+        {
+          "from": "L018",
+          "to": "L013",
+          "action": "FOLLOW"
+        },
+        {
+          "from": "L013",
+          "to": "J071",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L018",
+          "to": "J071",
+          "action": "TURN_LEFT"
+        }
+      ]
     },
     {
       "id": "L019",
@@ -18495,7 +19230,39 @@
         }
       ],
       "area_m2": 24.213,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L040",
+          "to": "L042",
+          "action": "U_TURN"
+        },
+        {
+          "from": "L042",
+          "to": "L040",
+          "action": "U_TURN"
+        },
+        {
+          "from": "L040",
+          "to": "L043",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L043",
+          "to": "L040",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L043",
+          "to": "L042",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L042",
+          "to": "L043",
+          "action": "STRAIGHT"
+        }
+      ]
     },
     {
       "id": "J017",
@@ -18628,7 +19395,39 @@
         }
       ],
       "area_m2": 11.831,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L039",
+          "to": "L040",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L040",
+          "to": "L039",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L039",
+          "to": "L041",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L041",
+          "to": "L039",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L040",
+          "to": "L041",
+          "action": "U_TURN"
+        },
+        {
+          "from": "L041",
+          "to": "L040",
+          "action": "U_TURN"
+        }
+      ]
     },
     {
       "id": "J018",
@@ -18769,7 +19568,39 @@
         }
       ],
       "area_m2": 14.132,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L037",
+          "to": "L038",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L038",
+          "to": "L037",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L037",
+          "to": "L039",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L039",
+          "to": "L037",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L038",
+          "to": "L039",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L039",
+          "to": "L038",
+          "action": "TURN_RIGHT"
+        }
+      ]
     },
     {
       "id": "J019",
@@ -18954,7 +19785,69 @@
         }
       ],
       "area_m2": 81.545,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L019",
+          "to": "L020",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L020",
+          "to": "L019",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L019",
+          "to": "L021",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L021",
+          "to": "L019",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L019",
+          "to": "L022",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L022",
+          "to": "L019",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L020",
+          "to": "L022",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L022",
+          "to": "L020",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L020",
+          "to": "L021",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L021",
+          "to": "L020",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L021",
+          "to": "L022",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L022",
+          "to": "L021",
+          "action": "TURN_RIGHT"
+        }
+      ]
     },
     {
       "id": "J020",
@@ -19135,7 +20028,69 @@
         }
       ],
       "area_m2": 56.353,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L021",
+          "to": "L023",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L023",
+          "to": "L021",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L021",
+          "to": "L024",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L024",
+          "to": "L021",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L021",
+          "to": "L025",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L025",
+          "to": "L021",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L023",
+          "to": "L024",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L024",
+          "to": "L023",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L023",
+          "to": "L025",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L025",
+          "to": "L023",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L024",
+          "to": "L025",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L025",
+          "to": "L024",
+          "action": "STRAIGHT"
+        }
+      ]
     },
     {
       "id": "J021",
@@ -19276,7 +20231,39 @@
         }
       ],
       "area_m2": 15.756,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L022",
+          "to": "L025",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L025",
+          "to": "L022",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L022",
+          "to": "L026",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L026",
+          "to": "L022",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L025",
+          "to": "L026",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L026",
+          "to": "L025",
+          "action": "TURN_LEFT"
+        }
+      ]
     },
     {
       "id": "J022",
@@ -19461,7 +20448,69 @@
         }
       ],
       "area_m2": 22.01,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L026",
+          "to": "L027",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L027",
+          "to": "L026",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L026",
+          "to": "L028",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L028",
+          "to": "L026",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L026",
+          "to": "L031",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L031",
+          "to": "L026",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L027",
+          "to": "L028",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L028",
+          "to": "L027",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L027",
+          "to": "L031",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L031",
+          "to": "L027",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L028",
+          "to": "L031",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L031",
+          "to": "L028",
+          "action": "TURN_RIGHT"
+        }
+      ]
     },
     {
       "id": "J023",
@@ -19626,7 +20675,69 @@
         }
       ],
       "area_m2": 14.162,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L027",
+          "to": "L028",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L028",
+          "to": "L027",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L027",
+          "to": "L029",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L029",
+          "to": "L027",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L027",
+          "to": "L030",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L030",
+          "to": "L027",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L028",
+          "to": "L029",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L029",
+          "to": "L028",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L028",
+          "to": "L030",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L030",
+          "to": "L028",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L029",
+          "to": "L030",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L030",
+          "to": "L029",
+          "action": "TURN_RIGHT"
+        }
+      ]
     },
     {
       "id": "J024",
@@ -19779,7 +20890,39 @@
         }
       ],
       "area_m2": 18.299,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L031",
+          "to": "L032",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L032",
+          "to": "L031",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L031",
+          "to": "L033",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L033",
+          "to": "L031",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L032",
+          "to": "L033",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L033",
+          "to": "L032",
+          "action": "STRAIGHT"
+        }
+      ]
     },
     {
       "id": "J025",
@@ -19916,7 +21059,39 @@
         }
       ],
       "area_m2": 19.262,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L030",
+          "to": "L033",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L033",
+          "to": "L030",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L030",
+          "to": "L034",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L034",
+          "to": "L030",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L033",
+          "to": "L034",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L034",
+          "to": "L033",
+          "action": "STRAIGHT"
+        }
+      ]
     },
     {
       "id": "J026",
@@ -20109,7 +21284,69 @@
         }
       ],
       "area_m2": 53.261,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L032",
+          "to": "L055",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L055",
+          "to": "L032",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L032",
+          "to": "L056",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L056",
+          "to": "L032",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L032",
+          "to": "L066",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L066",
+          "to": "L032",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L055",
+          "to": "L056",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L056",
+          "to": "L055",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L055",
+          "to": "L066",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L066",
+          "to": "L055",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L056",
+          "to": "L066",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L066",
+          "to": "L056",
+          "action": "TURN_RIGHT"
+        }
+      ]
     },
     {
       "id": "J027",
@@ -20230,7 +21467,19 @@
         }
       ],
       "area_m2": 33.134,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L067",
+          "to": "L055",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L055",
+          "to": "L067",
+          "action": "TURN_LEFT"
+        }
+      ]
     },
     {
       "id": "J028",
@@ -20427,7 +21676,39 @@
         }
       ],
       "area_m2": 46.312,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L065",
+          "to": "L066",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L066",
+          "to": "L065",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L065",
+          "to": "L067",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L067",
+          "to": "L065",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L066",
+          "to": "L067",
+          "action": "U_TURN"
+        },
+        {
+          "from": "L067",
+          "to": "L066",
+          "action": "U_TURN"
+        }
+      ]
     },
     {
       "id": "J029",
@@ -20644,7 +21925,69 @@
         }
       ],
       "area_m2": 40.044,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L064",
+          "to": "L065",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L065",
+          "to": "L064",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L064",
+          "to": "L068",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L068",
+          "to": "L064",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L064",
+          "to": "L069",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L069",
+          "to": "L064",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L065",
+          "to": "L068",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L068",
+          "to": "L065",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L065",
+          "to": "L069",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L069",
+          "to": "L065",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L068",
+          "to": "L069",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L069",
+          "to": "L068",
+          "action": "STRAIGHT"
+        }
+      ]
     },
     {
       "id": "J030",
@@ -20845,7 +22188,69 @@
         }
       ],
       "area_m2": 42.642,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L063",
+          "to": "L064",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L064",
+          "to": "L063",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L063",
+          "to": "L070",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L070",
+          "to": "L063",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L063",
+          "to": "L071",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L071",
+          "to": "L063",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L064",
+          "to": "L070",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L070",
+          "to": "L064",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L064",
+          "to": "L071",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L071",
+          "to": "L064",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L070",
+          "to": "L071",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L071",
+          "to": "L070",
+          "action": "STRAIGHT"
+        }
+      ]
     },
     {
       "id": "J031",
@@ -21038,7 +22443,69 @@
         }
       ],
       "area_m2": 41.802,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L062",
+          "to": "L063",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L063",
+          "to": "L062",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L062",
+          "to": "L072",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L072",
+          "to": "L062",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L062",
+          "to": "L073",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L073",
+          "to": "L062",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L063",
+          "to": "L072",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L072",
+          "to": "L063",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L063",
+          "to": "L073",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L073",
+          "to": "L063",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L072",
+          "to": "L073",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L073",
+          "to": "L072",
+          "action": "STRAIGHT"
+        }
+      ]
     },
     {
       "id": "J032",
@@ -21235,7 +22702,69 @@
         }
       ],
       "area_m2": 34.829,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L061",
+          "to": "L062",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L062",
+          "to": "L061",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L061",
+          "to": "L074",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L074",
+          "to": "L061",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L061",
+          "to": "L075",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L075",
+          "to": "L061",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L062",
+          "to": "L074",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L074",
+          "to": "L062",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L062",
+          "to": "L075",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L075",
+          "to": "L062",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L074",
+          "to": "L075",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L075",
+          "to": "L074",
+          "action": "STRAIGHT"
+        }
+      ]
     },
     {
       "id": "J033",
@@ -21436,7 +22965,69 @@
         }
       ],
       "area_m2": 33.702,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L060",
+          "to": "L061",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L061",
+          "to": "L060",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L060",
+          "to": "L076",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L076",
+          "to": "L060",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L060",
+          "to": "L077",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L077",
+          "to": "L060",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L061",
+          "to": "L076",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L076",
+          "to": "L061",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L061",
+          "to": "L077",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L077",
+          "to": "L061",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L076",
+          "to": "L077",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L077",
+          "to": "L076",
+          "action": "STRAIGHT"
+        }
+      ]
     },
     {
       "id": "J034",
@@ -21609,7 +23200,39 @@
         }
       ],
       "area_m2": 34.826,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L058",
+          "to": "L059",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L059",
+          "to": "L058",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L058",
+          "to": "L060",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L060",
+          "to": "L058",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L059",
+          "to": "L060",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L060",
+          "to": "L059",
+          "action": "TURN_RIGHT"
+        }
+      ]
     },
     {
       "id": "J035",
@@ -21762,7 +23385,39 @@
         }
       ],
       "area_m2": 92.07,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L056",
+          "to": "L057",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L057",
+          "to": "L056",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L056",
+          "to": "L058",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L058",
+          "to": "L056",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L057",
+          "to": "L058",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L058",
+          "to": "L057",
+          "action": "STRAIGHT"
+        }
+      ]
     },
     {
       "id": "J036",
@@ -21915,7 +23570,39 @@
         }
       ],
       "area_m2": 72.483,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L036",
+          "to": "L037",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L037",
+          "to": "L036",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L036",
+          "to": "L043",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L043",
+          "to": "L036",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L037",
+          "to": "L043",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L043",
+          "to": "L037",
+          "action": "TURN_RIGHT"
+        }
+      ]
     },
     {
       "id": "J037",
@@ -22108,7 +23795,69 @@
         }
       ],
       "area_m2": 48.586,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L035",
+          "to": "L036",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L036",
+          "to": "L035",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L035",
+          "to": "L078",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L078",
+          "to": "L035",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L035",
+          "to": "L079",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L079",
+          "to": "L035",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L036",
+          "to": "L078",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L078",
+          "to": "L036",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L036",
+          "to": "L079",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L079",
+          "to": "L036",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L078",
+          "to": "L079",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L079",
+          "to": "L078",
+          "action": "STRAIGHT"
+        }
+      ]
     },
     {
       "id": "J038",
@@ -22257,7 +24006,39 @@
         }
       ],
       "area_m2": 45.313,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L023",
+          "to": "L024",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L024",
+          "to": "L023",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L023",
+          "to": "L078",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L078",
+          "to": "L023",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L024",
+          "to": "L078",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L078",
+          "to": "L024",
+          "action": "TURN_RIGHT"
+        }
+      ]
     },
     {
       "id": "J039",
@@ -22406,7 +24187,39 @@
         }
       ],
       "area_m2": 122.606,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L034",
+          "to": "L035",
+          "action": "U_TURN"
+        },
+        {
+          "from": "L035",
+          "to": "L034",
+          "action": "U_TURN"
+        },
+        {
+          "from": "L034",
+          "to": "L057",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L057",
+          "to": "L034",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L035",
+          "to": "L057",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L057",
+          "to": "L035",
+          "action": "STRAIGHT"
+        }
+      ]
     },
     {
       "id": "J040",
@@ -22518,7 +24331,19 @@
         }
       ],
       "area_m2": 32.338,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "J001",
+          "to": "L044",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L044",
+          "to": "J001",
+          "action": "STRAIGHT"
+        }
+      ]
     },
     {
       "id": "J041",
@@ -22622,7 +24447,39 @@
         }
       ],
       "area_m2": 3.052,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L003",
+          "to": "L041",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L041",
+          "to": "L003",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L003",
+          "to": "J049",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "J049",
+          "to": "L003",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L041",
+          "to": "J049",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "J049",
+          "to": "L041",
+          "action": "TURN_LEFT"
+        }
+      ]
     },
     {
       "id": "J042",
@@ -22702,7 +24559,19 @@
         }
       ],
       "area_m2": 9.042,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "J004",
+          "to": "L069",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L069",
+          "to": "J004",
+          "action": "STRAIGHT"
+        }
+      ]
     },
     {
       "id": "J043",
@@ -22782,7 +24651,19 @@
         }
       ],
       "area_m2": 8.855,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "J005",
+          "to": "L070",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L070",
+          "to": "J005",
+          "action": "STRAIGHT"
+        }
+      ]
     },
     {
       "id": "J044",
@@ -22862,7 +24743,19 @@
         }
       ],
       "area_m2": 8.923,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "J006",
+          "to": "L073",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L073",
+          "to": "J006",
+          "action": "STRAIGHT"
+        }
+      ]
     },
     {
       "id": "J045",
@@ -22942,7 +24835,19 @@
         }
       ],
       "area_m2": 7.541,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "J007",
+          "to": "L075",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L075",
+          "to": "J007",
+          "action": "STRAIGHT"
+        }
+      ]
     },
     {
       "id": "J046",
@@ -23022,7 +24927,19 @@
         }
       ],
       "area_m2": 12.311,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "J008",
+          "to": "L077",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L077",
+          "to": "J008",
+          "action": "STRAIGHT"
+        }
+      ]
     },
     {
       "id": "J047",
@@ -23114,7 +25031,19 @@
         }
       ],
       "area_m2": 7.593,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "J009",
+          "to": "L059",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L059",
+          "to": "J009",
+          "action": "STRAIGHT"
+        }
+      ]
     },
     {
       "id": "L080",
@@ -24324,7 +26253,69 @@
         }
       ],
       "area_m2": 151.693,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L010",
+          "to": "L011",
+          "action": "FOLLOW"
+        },
+        {
+          "from": "L011",
+          "to": "L010",
+          "action": "FOLLOW"
+        },
+        {
+          "from": "L010",
+          "to": "J009",
+          "action": "FOLLOW"
+        },
+        {
+          "from": "J009",
+          "to": "L010",
+          "action": "FOLLOW"
+        },
+        {
+          "from": "L010",
+          "to": "L080",
+          "action": "U_TURN"
+        },
+        {
+          "from": "L080",
+          "to": "L010",
+          "action": "U_TURN"
+        },
+        {
+          "from": "L011",
+          "to": "J009",
+          "action": "FOLLOW"
+        },
+        {
+          "from": "J009",
+          "to": "L011",
+          "action": "FOLLOW"
+        },
+        {
+          "from": "L011",
+          "to": "L080",
+          "action": "CHANGE_LANE_LEFT"
+        },
+        {
+          "from": "L080",
+          "to": "L011",
+          "action": "CHANGE_LANE_LEFT"
+        },
+        {
+          "from": "J009",
+          "to": "L080",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L080",
+          "to": "J009",
+          "action": "TURN_LEFT"
+        }
+      ]
     },
     {
       "id": "L081",
@@ -24552,7 +26543,8 @@
         ]
       },
       "area_m2": 281.545,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "vehicle_access": "allowed"
     },
     {
       "id": "L082",
@@ -24764,7 +26756,8 @@
         ]
       },
       "area_m2": 187.388,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "vehicle_access": "allowed"
     },
     {
       "id": "L083",
@@ -24967,7 +26960,39 @@
         }
       ],
       "area_m2": 5.14,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L003",
+          "to": "J041",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "J041",
+          "to": "L003",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L003",
+          "to": "L083",
+          "action": "FOLLOW"
+        },
+        {
+          "from": "L083",
+          "to": "L003",
+          "action": "FOLLOW"
+        },
+        {
+          "from": "J041",
+          "to": "L083",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L083",
+          "to": "J041",
+          "action": "TURN_LEFT"
+        }
+      ]
     },
     {
       "id": "L084",
@@ -30447,7 +32472,69 @@
         }
       ],
       "area_m2": 240.971,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "J014",
+          "to": "L086",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L086",
+          "to": "J014",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "J014",
+          "to": "L087",
+          "action": "U_TURN"
+        },
+        {
+          "from": "L087",
+          "to": "J014",
+          "action": "U_TURN"
+        },
+        {
+          "from": "J014",
+          "to": "L096",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L096",
+          "to": "J014",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L086",
+          "to": "L087",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L087",
+          "to": "L086",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L086",
+          "to": "L096",
+          "action": "U_TURN"
+        },
+        {
+          "from": "L096",
+          "to": "L086",
+          "action": "U_TURN"
+        },
+        {
+          "from": "L087",
+          "to": "L096",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L096",
+          "to": "L087",
+          "action": "STRAIGHT"
+        }
+      ]
     },
     {
       "id": "L097",
@@ -31155,7 +33242,19 @@
         }
       ],
       "area_m2": 117.722,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L091",
+          "to": "L095",
+          "action": "FOLLOW"
+        },
+        {
+          "from": "L095",
+          "to": "L091",
+          "action": "FOLLOW"
+        }
+      ]
     },
     {
       "id": "J052",
@@ -31327,7 +33426,39 @@
         }
       ],
       "area_m2": 130.917,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L088",
+          "to": "L089",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L089",
+          "to": "L088",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L088",
+          "to": "L093",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L093",
+          "to": "L088",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L089",
+          "to": "L093",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L093",
+          "to": "L089",
+          "action": "TURN_LEFT"
+        }
+      ]
     },
     {
       "id": "J053",
@@ -31515,7 +33646,19 @@
         }
       ],
       "area_m2": 92.992,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L088",
+          "to": "L092",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L092",
+          "to": "L088",
+          "action": "TURN_LEFT"
+        }
+      ]
     },
     {
       "id": "J054",
@@ -31690,34 +33833,6 @@
       },
       "connections": [
         {
-          "section_id": "L001",
-          "boundary": {
-            "type": "MultiLineString",
-            "coordinates": [
-              [
-                [
-                  -69.534,
-                  131.563
-                ],
-                [
-                  -70.326,
-                  133.727
-                ]
-              ],
-              [
-                [
-                  -70.326,
-                  133.727
-                ],
-                [
-                  -70.71547899550946,
-                  135.27567932601787
-                ]
-              ]
-            ]
-          }
-        },
-        {
           "section_id": "J002",
           "boundary": {
             "type": "MultiLineString",
@@ -31891,7 +34006,39 @@
         }
       ],
       "area_m2": 101.805,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "J002",
+          "to": "L084",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L084",
+          "to": "J002",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "J002",
+          "to": "L092",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L092",
+          "to": "J002",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L084",
+          "to": "L092",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L092",
+          "to": "L084",
+          "action": "TURN_RIGHT"
+        }
+      ]
     },
     {
       "id": "J055",
@@ -31990,22 +34137,6 @@
       },
       "connections": [
         {
-          "section_id": "L001",
-          "boundary": {
-            "type": "LineString",
-            "coordinates": [
-              [
-                -61.504934341192886,
-                115.37639387879311
-              ],
-              [
-                -66.85479634232642,
-                126.04671124110853
-              ]
-            ]
-          }
-        },
-        {
           "section_id": "L084",
           "boundary": {
             "type": "LineString",
@@ -32075,7 +34206,39 @@
         }
       ],
       "area_m2": 101.186,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L084",
+          "to": "L085",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L085",
+          "to": "L084",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L084",
+          "to": "L093",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L093",
+          "to": "L084",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L085",
+          "to": "L093",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L093",
+          "to": "L085",
+          "action": "TURN_RIGHT"
+        }
+      ]
     },
     {
       "id": "J056",
@@ -32153,22 +34316,6 @@
         ]
       },
       "connections": [
-        {
-          "section_id": "L001",
-          "boundary": {
-            "type": "LineString",
-            "coordinates": [
-              [
-                -56.26019142718956,
-                104.91573688160088
-              ],
-              [
-                -57.61119650608625,
-                107.6103209562692
-              ]
-            ]
-          }
-        },
         {
           "section_id": "L085",
           "boundary": {
@@ -32255,7 +34402,39 @@
         }
       ],
       "area_m2": 99.239,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L085",
+          "to": "L086",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L086",
+          "to": "L085",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L085",
+          "to": "L094",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L094",
+          "to": "L085",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L086",
+          "to": "L094",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L094",
+          "to": "L086",
+          "action": "TURN_RIGHT"
+        }
+      ]
     },
     {
       "id": "J057",
@@ -32403,7 +34582,19 @@
         }
       ],
       "area_m2": 79.117,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L087",
+          "to": "L095",
+          "action": "FOLLOW"
+        },
+        {
+          "from": "L095",
+          "to": "L087",
+          "action": "FOLLOW"
+        }
+      ]
     },
     {
       "id": "J058",
@@ -32539,7 +34730,39 @@
         }
       ],
       "area_m2": 128.763,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L090",
+          "to": "L091",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L091",
+          "to": "L090",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L097",
+          "to": "L090",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L090",
+          "to": "L097",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L091",
+          "to": "L097",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L097",
+          "to": "L091",
+          "action": "TURN_LEFT"
+        }
+      ]
     },
     {
       "id": "J059",
@@ -32695,7 +34918,39 @@
         }
       ],
       "area_m2": 129.122,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L089",
+          "to": "L090",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L090",
+          "to": "L089",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L089",
+          "to": "L094",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L094",
+          "to": "L089",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L090",
+          "to": "L094",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L094",
+          "to": "L090",
+          "action": "TURN_LEFT"
+        }
+      ]
     },
     {
       "id": "L098",
@@ -36298,22 +38553,6 @@
       },
       "connections": [
         {
-          "section_id": "L004",
-          "boundary": {
-            "type": "LineString",
-            "coordinates": [
-              [
-                31.902470278885737,
-                -71.24272735732973
-              ],
-              [
-                31.383040726325152,
-                -70.20272731747603
-              ]
-            ]
-          }
-        },
-        {
           "section_id": "J003",
           "boundary": {
             "type": "LineString",
@@ -36375,7 +38614,39 @@
         }
       ],
       "area_m2": 71.358,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "J003",
+          "to": "L102",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L102",
+          "to": "J003",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "J003",
+          "to": "L105",
+          "action": "CHANGE_LANE_LEFT"
+        },
+        {
+          "from": "L105",
+          "to": "J003",
+          "action": "CHANGE_LANE_LEFT"
+        },
+        {
+          "from": "L102",
+          "to": "L105",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L105",
+          "to": "L102",
+          "action": "TURN_RIGHT"
+        }
+      ]
     },
     {
       "id": "J061",
@@ -36458,22 +38729,6 @@
       },
       "connections": [
         {
-          "section_id": "L004",
-          "boundary": {
-            "type": "LineString",
-            "coordinates": [
-              [
-                28.06567319736689,
-                -63.559732533988985
-              ],
-              [
-                22.089042126777386,
-                -51.59141901409203
-              ]
-            ]
-          }
-        },
-        {
           "section_id": "L101",
           "boundary": {
             "type": "LineString",
@@ -36539,7 +38794,39 @@
         }
       ],
       "area_m2": 103.215,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L101",
+          "to": "L104",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L104",
+          "to": "L101",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L101",
+          "to": "L105",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L105",
+          "to": "L101",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L104",
+          "to": "L105",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L105",
+          "to": "L104",
+          "action": "STRAIGHT"
+        }
+      ]
     },
     {
       "id": "J062",
@@ -36622,22 +38909,6 @@
       },
       "connections": [
         {
-          "section_id": "L004",
-          "boundary": {
-            "type": "LineString",
-            "coordinates": [
-              [
-                18.746434147852355,
-                -44.89778512680945
-              ],
-              [
-                17.971845562509756,
-                -43.34665725412996
-              ]
-            ]
-          }
-        },
-        {
           "section_id": "L100",
           "boundary": {
             "type": "LineString",
@@ -36707,7 +38978,39 @@
         }
       ],
       "area_m2": 75.796,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L100",
+          "to": "L103",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L103",
+          "to": "L100",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L100",
+          "to": "L104",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L104",
+          "to": "L100",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L103",
+          "to": "L104",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L104",
+          "to": "L103",
+          "action": "STRAIGHT"
+        }
+      ]
     },
     {
       "id": "L106",
@@ -37531,7 +39834,19 @@
         }
       ],
       "area_m2": 60.872,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L098",
+          "to": "L109",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L109",
+          "to": "L098",
+          "action": "TURN_RIGHT"
+        }
+      ]
     },
     {
       "id": "J064",
@@ -37719,7 +40034,39 @@
         }
       ],
       "area_m2": 127.193,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L099",
+          "to": "L108",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L108",
+          "to": "L099",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L099",
+          "to": "L109",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L109",
+          "to": "L099",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L108",
+          "to": "L109",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L109",
+          "to": "L108",
+          "action": "STRAIGHT"
+        }
+      ]
     },
     {
       "id": "J065",
@@ -37903,7 +40250,39 @@
         }
       ],
       "area_m2": 93.875,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L100",
+          "to": "L107",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L107",
+          "to": "L100",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L100",
+          "to": "L108",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L108",
+          "to": "L100",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L107",
+          "to": "L108",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L108",
+          "to": "L107",
+          "action": "STRAIGHT"
+        }
+      ]
     },
     {
       "id": "J066",
@@ -38255,7 +40634,39 @@
         }
       ],
       "area_m2": 212.075,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L101",
+          "to": "L106",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L106",
+          "to": "L101",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L101",
+          "to": "L107",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L107",
+          "to": "L101",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L106",
+          "to": "L107",
+          "action": "FOLLOW"
+        },
+        {
+          "from": "L107",
+          "to": "L106",
+          "action": "FOLLOW"
+        }
+      ]
     },
     {
       "id": "J067",
@@ -38391,7 +40802,19 @@
         }
       ],
       "area_m2": 31.987,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L102",
+          "to": "L106",
+          "action": "FOLLOW"
+        },
+        {
+          "from": "L106",
+          "to": "L102",
+          "action": "FOLLOW"
+        }
+      ]
     },
     {
       "id": "L110",
@@ -38739,7 +41162,19 @@
         }
       ],
       "area_m2": 71.961,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L098",
+          "to": "L110",
+          "action": "FOLLOW"
+        },
+        {
+          "from": "L110",
+          "to": "L098",
+          "action": "FOLLOW"
+        }
+      ]
     },
     {
       "id": "J069",
@@ -39255,7 +41690,69 @@
         }
       ],
       "area_m2": 320.218,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "J010",
+          "to": "L099",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L099",
+          "to": "J010",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "J010",
+          "to": "L103",
+          "action": "CHANGE_LANE_RIGHT"
+        },
+        {
+          "from": "L103",
+          "to": "J010",
+          "action": "CHANGE_LANE_RIGHT"
+        },
+        {
+          "from": "J010",
+          "to": "L110",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L110",
+          "to": "J010",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L099",
+          "to": "L103",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L103",
+          "to": "L099",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L099",
+          "to": "L110",
+          "action": "TURN_LEFT"
+        },
+        {
+          "from": "L110",
+          "to": "L099",
+          "action": "TURN_RIGHT"
+        },
+        {
+          "from": "L103",
+          "to": "L110",
+          "action": "CHANGE_LANE_LEFT"
+        },
+        {
+          "from": "L110",
+          "to": "L103",
+          "action": "CHANGE_LANE_LEFT"
+        }
+      ]
     },
     {
       "id": "L111",
@@ -39551,7 +42048,19 @@
         }
       ],
       "area_m2": 15.26,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [
+        {
+          "from": "L019",
+          "to": "L111",
+          "action": "STRAIGHT"
+        },
+        {
+          "from": "L111",
+          "to": "L019",
+          "action": "STRAIGHT"
+        }
+      ]
     },
     {
       "id": "L112",
@@ -41718,38 +44227,6 @@
       },
       "connections": [
         {
-          "section_id": "L013",
-          "boundary": {
-            "type": "LineString",
-            "coordinates": [
-              [
-                -24.336014903889172,
-                62.57346955401152
-              ],
-              [
-                -23.975,
-                61.423
-              ]
-            ]
-          }
-        },
-        {
-          "section_id": "L018",
-          "boundary": {
-            "type": "LineString",
-            "coordinates": [
-              [
-                -30.244,
-                72.889
-              ],
-              [
-                -29.928643489916272,
-                72.61772558272366
-              ]
-            ]
-          }
-        },
-        {
           "section_id": "J015",
           "boundary": {
             "type": "MultiLineString",
@@ -41806,51 +44283,20 @@
               ]
             ]
           }
-        },
-        {
-          "section_id": "L111",
-          "boundary": {
-            "type": "LineString",
-            "coordinates": [
-              [
-                -23.945525783125166,
-                61.296034142693024
-              ],
-              [
-                -23.950043521350988,
-                61.31549516889656
-              ],
-              [
-                -22.369536254352234,
-                63.573362693180435
-              ]
-            ]
-          }
-        },
-        {
-          "section_id": "L112",
-          "boundary": {
-            "type": "LineString",
-            "coordinates": [
-              [
-                -29.827614910936703,
-                75.33234111656706
-              ],
-              [
-                -29.81197345126908,
-                75.31985767132164
-              ],
-              [
-                -31.22483582860116,
-                73.6715182311008
-              ]
-            ]
-          }
         }
       ],
       "area_m2": 1297.369,
-      "direction": "bidirectional"
+      "direction": "bidirectional",
+      "maneuvers": [],
+      "vehicle_access": "destination_only"
     }
   ],
-  "pending": null
+  "pending": null,
+  "vehicle_access_defaults": {
+    "road": "allowed",
+    "parking_north": "allowed",
+    "parking_south": "allowed",
+    "path": "review_required",
+    "pale_paving": "review_required"
+  }
 }
