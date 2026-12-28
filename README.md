@@ -47,13 +47,32 @@ bash src/nav_driver/model/island_v06/run_prius.sh P1
 
 把 `P1` 换成 `P2` 可从另一座停车场启动。前视图像发布在 `/prius/camera/front/image_raw`。[模型与摆放说明](src/nav_driver/model/island_v06/README.md)
 
+海岛的车道、公共路口和建筑编号见[地图划分说明](docs/island_v06/README.md)及[划分效果图](docs/island_v06/lane-partitions.png)。
+
+从工作区根目录按编号搜索全局路线。规划器读取车道方向和人工裁断，导出车道序列与路口动作。
+
+```bash
+ros2 run nav_driver island_route P1 P2 --output island_route.json
+```
+
+地图点选入口为 `ros2 run nav_driver island_route_view`。选好起点和终点后，点击 **Generate route** 查看路线和动作。
+
+其他起终点写法见[全局路线搜索](docs/island_v06/README.md#全局路线搜索)。
+
 已有海岛路线时，可用以下入口叠加参考线。路线 JSON 的 `frame_id` 必须为 `island_v06`，`vehicle` 为 `prius`。可视化读取 `points` 二维坐标和含 `x`、`y`、`z`、`yaw_rad` 的 `spawn`。首点必须等于出生位置。
 
 ```bash
 ros2 launch nav_driver prius_route.launch.py route_file:=/absolute/path/route.json
 ```
 
-`autonomous:=true` 接收已经验证的 `trajectory`，每行按 `[s, x, y, yaw, curvature, speed]` 排列。仿真启动后通过 `/nav_driver/prius/start` 启动跟踪，`/nav_driver/prius/stop` 停车。海岛选点与全局规划可作为独立模块接入。
+用界面导出的全局路线生成并验证 Prius 轨迹，再启动自主驾驶仿真。
+
+```bash
+ros2 run nav_driver island_trajectory island_route.json --output prius_trajectory.json
+ros2 launch nav_driver prius_route.launch.py route_file:="$PWD/prius_trajectory.json" autonomous:=true drive_log:="$PWD/prius_drive.csv"
+```
+
+在另一终端加载工作区环境后，运行 `ros2 service call /nav_driver/prius/start std_srvs/srv/Trigger '{}'`。停止服务为 `/nav_driver/prius/stop`。轨迹点保存为 `[s, x, y, yaw, curvature, speed]`，行驶日志记载参考位置、实际位置和跟踪误差。
 
 ### Prius 激光雷达与锥桶测试
 

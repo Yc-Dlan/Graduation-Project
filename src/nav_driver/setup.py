@@ -20,11 +20,18 @@ setup(
         ('share/ament_index/resource_index/packages', [f'resource/{package_name}']),
         (str(share), ['package.xml', 'LICENSE']),
         (str(share / 'launch'), sorted(map(str, Path('launch').glob('*.launch.py')))),
+        (str(share / 'map' / 'island_v06'), [
+            'map/island_v06/partitions.geojson', 'map/island_v06/turn-reviews.json',
+        ]),
         *model_files,
     ],
     install_requires=['setuptools'],
     zip_safe=False,
     entry_points={'console_scripts': [
+        'island_route = nav_driver.island_route:main',
+        'island_route_view = nav_driver.island_route_view:main',
+        'island_trajectory = nav_driver.island_trajectory:main',
+        'island_turn_review = nav_driver.island_turn_review:main',
         'prius_route_controller = nav_driver.prius_autonomy:controller_main',
         'prius_command_guard = nav_driver.prius_autonomy:guard_main',
         'lidar_viewer = nav_driver.lidar_viewer:main',

@@ -1,0 +1,71 @@
+{
+  "frame_id": "island_v06",
+  "start": "P1",
+  "goal": "P2",
+  "road_distance_m": 116.754,
+  "lanes": [
+    {
+      "id": "M04:1/L1",
+      "axis_direction": -1
+    },
+    {
+      "id": "M01:11/L2",
+      "axis_direction": -1
+    },
+    {
+      "id": "M01:10/L2",
+      "axis_direction": -1
+    },
+    {
+      "id": "M05:1/L2",
+      "axis_direction": 1
+    }
+  ],
+  "actions": [
+    {
+      "junction": "J05",
+      "incoming": {
+        "id": "M04:1/L1",
+        "axis_direction": -1
+      },
+      "outgoing": {
+        "id": "M01:11/L2",
+        "axis_direction": -1
+      },
+      "action": "right",
+      "heading_change_deg": -81.0,
+      "status": "auto_selected",
+      "note": ""
+    },
+    {
+      "junction": "J02",
+      "incoming": {
+        "id": "M01:11/L2",
+        "axis_direction": -1
+      },
+      "outgoing": {
+        "id": "M01:10/L2",
+        "axis_direction": -1
+      },
+      "action": "follow",
+      "heading_change_deg": 6.7,
+      "status": "auto_selected",
+      "note": ""
+    },
+    {
+      "junction": "J06",
+      "incoming": {
+        "id": "M01:10/L2",
+        "axis_direction": -1
+      },
+      "outgoing": {
+        "id": "M05:1/L2",
+        "axis_direction": 1
+      },
+      "action": "right",
+      "heading_change_deg": -79.8,
+      "status": "auto_selected",
+      "note": ""
+    }
+  ]
+}

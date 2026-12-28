@@ -127,14 +127,14 @@ class RouteCorridor:
         return index, None
 
 
-def tangent_connector(start, goal, start_yaw, goal_yaw):
+def tangent_connector(start, goal, start_yaw, goal_yaw, *, handles=(1/3, 1/3)):
     """Sample a cubic with specified endpoint headings and analytical curvature."""
     length = math.dist(start, goal)
     if length < .05:
         return None
     a, d = np.asarray(start), np.asarray(goal)
-    b = a + length / 3 * np.array([math.cos(start_yaw), math.sin(start_yaw)])
-    c = d - length / 3 * np.array([math.cos(goal_yaw), math.sin(goal_yaw)])
+    b = a + length * handles[0] * np.array([math.cos(start_yaw), math.sin(start_yaw)])
+    c = d - length * handles[1] * np.array([math.cos(goal_yaw), math.sin(goal_yaw)])
     t = np.linspace(0, 1, max(4, math.ceil(1.5 * length / SAMPLE_SPACING)))[:, None]
     u = 1 - t
     xy = u**3 * a + 3 * u*u*t * b + 3 * u*t*t * c + t**3 * d

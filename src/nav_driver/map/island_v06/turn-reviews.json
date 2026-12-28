@@ -1,0 +1,342 @@
+{
+  "decisions": {
+    "J03|M01:7/L1:+1|M03:9/L1:-1": {
+      "action": "right",
+      "incoming": {
+        "axis_direction": 1,
+        "id": "M01:7/L1"
+      },
+      "junction": "J03",
+      "note": "",
+      "outgoing": {
+        "axis_direction": -1,
+        "id": "M03:9/L1"
+      },
+      "status": "allowed"
+    },
+    "J03|M03:9/L2:+1|M01:7/L2:-1": {
+      "action": "left",
+      "incoming": {
+        "axis_direction": 1,
+        "id": "M03:9/L2"
+      },
+      "junction": "J03",
+      "note": "",
+      "outgoing": {
+        "axis_direction": -1,
+        "id": "M01:7/L2"
+      },
+      "status": "allowed"
+    },
+    "J08|A02:1:+1|M01:17/L2:-1": {
+      "action": "left",
+      "incoming": {
+        "axis_direction": 1,
+        "id": "A02:1"
+      },
+      "junction": "J08",
+      "note": "",
+      "outgoing": {
+        "axis_direction": -1,
+        "id": "M01:17/L2"
+      },
+      "status": "allowed"
+    },
+    "J08|M01:17/L1:+1|A02:1:-1": {
+      "action": "right",
+      "incoming": {
+        "axis_direction": 1,
+        "id": "M01:17/L1"
+      },
+      "junction": "J08",
+      "note": "",
+      "outgoing": {
+        "axis_direction": -1,
+        "id": "A02:1"
+      },
+      "status": "allowed"
+    },
+    "J11|B01:5:+1|M01:5/L2:-1": {
+      "action": "left",
+      "incoming": {
+        "axis_direction": 1,
+        "id": "B01:5"
+      },
+      "junction": "J11",
+      "note": "",
+      "outgoing": {
+        "axis_direction": -1,
+        "id": "M01:5/L2"
+      },
+      "status": "allowed"
+    },
+    "J11|M01:5/L1:+1|B01:5:-1": {
+      "action": "right",
+      "incoming": {
+        "axis_direction": 1,
+        "id": "M01:5/L1"
+      },
+      "junction": "J11",
+      "note": "",
+      "outgoing": {
+        "axis_direction": -1,
+        "id": "B01:5"
+      },
+      "status": "allowed"
+    },
+    "J17|C09:2:+1|M01:13/L1:+1": {
+      "action": "right",
+      "incoming": {
+        "axis_direction": 1,
+        "id": "C09:2"
+      },
+      "junction": "J17",
+      "note": "",
+      "outgoing": {
+        "axis_direction": 1,
+        "id": "M01:13/L1"
+      },
+      "status": "allowed"
+    },
+    "J17|M01:13/L2:-1|C09:2:-1": {
+      "action": "left",
+      "incoming": {
+        "axis_direction": -1,
+        "id": "M01:13/L2"
+      },
+      "junction": "J17",
+      "note": "",
+      "outgoing": {
+        "axis_direction": -1,
+        "id": "C09:2"
+      },
+      "status": "allowed"
+    },
+    "J25|C10:2:+1|D06:1:+1": {
+      "action": "straight",
+      "incoming": {
+        "axis_direction": 1,
+        "id": "C10:2"
+      },
+      "junction": "J25",
+      "note": "",
+      "outgoing": {
+        "axis_direction": 1,
+        "id": "D06:1"
+      },
+      "status": "allowed"
+    },
+    "J25|D06:1:-1|C10:2:-1": {
+      "action": "straight",
+      "incoming": {
+        "axis_direction": -1,
+        "id": "D06:1"
+      },
+      "junction": "J25",
+      "note": "",
+      "outgoing": {
+        "axis_direction": -1,
+        "id": "C10:2"
+      },
+      "status": "allowed"
+    },
+    "J25|D06:1:-1|M02:7/L1:-1": {
+      "action": "right",
+      "incoming": {
+        "axis_direction": -1,
+        "id": "D06:1"
+      },
+      "junction": "J25",
+      "note": "",
+      "outgoing": {
+        "axis_direction": -1,
+        "id": "M02:7/L1"
+      },
+      "status": "allowed"
+    },
+    "J25|D06:1:-1|M02:8/L2:+1": {
+      "action": "left",
+      "incoming": {
+        "axis_direction": -1,
+        "id": "D06:1"
+      },
+      "junction": "J25",
+      "note": "",
+      "outgoing": {
+        "axis_direction": 1,
+        "id": "M02:8/L2"
+      },
+      "status": "allowed"
+    },
+    "J25|M02:7/L2:+1|D06:1:+1": {
+      "action": "left",
+      "incoming": {
+        "axis_direction": 1,
+        "id": "M02:7/L2"
+      },
+      "junction": "J25",
+      "note": "",
+      "outgoing": {
+        "axis_direction": 1,
+        "id": "D06:1"
+      },
+      "status": "allowed"
+    },
+    "J25|M02:8/L1:-1|D06:1:+1": {
+      "action": "right",
+      "incoming": {
+        "axis_direction": -1,
+        "id": "M02:8/L1"
+      },
+      "junction": "J25",
+      "note": "",
+      "outgoing": {
+        "axis_direction": 1,
+        "id": "D06:1"
+      },
+      "status": "allowed"
+    },
+    "J65|D04:2:+1|D06:3:-1": {
+      "action": "right",
+      "incoming": {
+        "axis_direction": 1,
+        "id": "D04:2"
+      },
+      "junction": "J65",
+      "note": "",
+      "outgoing": {
+        "axis_direction": -1,
+        "id": "D06:3"
+      },
+      "status": "allowed"
+    },
+    "J65|D04:2:+1|D06:4:+1": {
+      "action": "left",
+      "incoming": {
+        "axis_direction": 1,
+        "id": "D04:2"
+      },
+      "junction": "J65",
+      "note": "",
+      "outgoing": {
+        "axis_direction": 1,
+        "id": "D06:4"
+      },
+      "status": "allowed"
+    },
+    "J65|D05:3:+1|D06:3:-1": {
+      "action": "right",
+      "incoming": {
+        "axis_direction": 1,
+        "id": "D05:3"
+      },
+      "junction": "J65",
+      "note": "",
+      "outgoing": {
+        "axis_direction": -1,
+        "id": "D06:3"
+      },
+      "status": "allowed"
+    },
+    "J65|D05:3:+1|D06:4:+1": {
+      "action": "left",
+      "incoming": {
+        "axis_direction": 1,
+        "id": "D05:3"
+      },
+      "junction": "J65",
+      "note": "",
+      "outgoing": {
+        "axis_direction": 1,
+        "id": "D06:4"
+      },
+      "status": "allowed"
+    },
+    "J65|D06:3:+1|D04:2:-1": {
+      "action": "left",
+      "incoming": {
+        "axis_direction": 1,
+        "id": "D06:3"
+      },
+      "junction": "J65",
+      "note": "",
+      "outgoing": {
+        "axis_direction": -1,
+        "id": "D04:2"
+      },
+      "status": "allowed"
+    },
+    "J65|D06:3:+1|D05:3:-1": {
+      "action": "left",
+      "incoming": {
+        "axis_direction": 1,
+        "id": "D06:3"
+      },
+      "junction": "J65",
+      "note": "",
+      "outgoing": {
+        "axis_direction": -1,
+        "id": "D05:3"
+      },
+      "status": "allowed"
+    },
+    "J65|D06:4:-1|D04:2:-1": {
+      "action": "right",
+      "incoming": {
+        "axis_direction": -1,
+        "id": "D06:4"
+      },
+      "junction": "J65",
+      "note": "",
+      "outgoing": {
+        "axis_direction": -1,
+        "id": "D04:2"
+      },
+      "status": "allowed"
+    },
+    "J65|D06:4:-1|D05:3:-1": {
+      "action": "right",
+      "incoming": {
+        "axis_direction": -1,
+        "id": "D06:4"
+      },
+      "junction": "J65",
+      "note": "",
+      "outgoing": {
+        "axis_direction": -1,
+        "id": "D05:3"
+      },
+      "status": "allowed"
+    },
+    "J69|D06:3:-1|D09:1:+1": {
+      "action": "left",
+      "incoming": {
+        "axis_direction": -1,
+        "id": "D06:3"
+      },
+      "junction": "J69",
+      "note": "",
+      "outgoing": {
+        "axis_direction": 1,
+        "id": "D09:1"
+      },
+      "status": "allowed"
+    },
+    "J69|D09:1:-1|D06:3:+1": {
+      "action": "right",
+      "incoming": {
+        "axis_direction": -1,
+        "id": "D09:1"
+      },
+      "junction": "J69",
+      "note": "",
+      "outgoing": {
+        "axis_direction": 1,
+        "id": "D06:3"
+      },
+      "status": "allowed"
+    }
+  },
+  "frame_id": "island_v06",
+  "schema_version": 1
+}
