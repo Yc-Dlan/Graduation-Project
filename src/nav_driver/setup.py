@@ -31,6 +31,7 @@ setup(
         'island_route = nav_driver.island_route:main',
         'island_route_view = nav_driver.island_route_view:main',
         'island_trajectory = nav_driver.island_trajectory:main',
+        'prius_speed_profile = nav_driver.prius_speed_profile:main',
         'island_turn_review = nav_driver.island_turn_review:main',
         'prius_route_controller = nav_driver.prius_autonomy:controller_main',
         'prius_command_guard = nav_driver.prius_autonomy:guard_main',

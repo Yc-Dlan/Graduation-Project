@@ -8,6 +8,8 @@ from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 
+from nav_driver.prius_lateral_tracking import TRACKING_METHODS
+
 
 def generate_launch_description():
     share = Path(get_package_share_directory('nav_driver'))
@@ -16,6 +18,7 @@ def generate_launch_description():
         DeclareLaunchArgument('gui', default_value='true', choices=['true', 'false']),
         DeclareLaunchArgument('autonomous', default_value='false', choices=['true', 'false']),
         DeclareLaunchArgument('drive_log', default_value=''),
+        DeclareLaunchArgument('tracking_method', default_value='pure_pursuit', choices=TRACKING_METHODS),
         DeclareLaunchArgument('session', default_value='',
                               description='Optional isolated Gazebo partition and ROS prefix'),
         IncludeLaunchDescription(
@@ -29,6 +32,7 @@ def generate_launch_description():
                 'gui': LaunchConfiguration('gui'),
                 'autonomous': LaunchConfiguration('autonomous'),
                 'drive_log': LaunchConfiguration('drive_log'),
+                'tracking_method': LaunchConfiguration('tracking_method'),
                 'session': LaunchConfiguration('session'),
             }.items(),
         ),

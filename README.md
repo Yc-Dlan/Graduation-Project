@@ -13,7 +13,7 @@ colcon build --symlink-install
 source install/setup.bash
 ```
 
-仿真入口位于 `src/nav_driver/launch`，Python 模块可放在 `src/nav_driver/nav_driver`。场景和独立模型位于 `src/nav_driver/model`。已有的 `ros2 launch traffic_light_plugin ...` 命令在构建并加载 `nav_driver` 后仍可用。
+仿真入口位于 `src/nav_driver/launch`，Python 模块位于 `src/nav_driver/nav_driver`。模块职责和数据流见 [nav_driver 架构](docs/island_v06/architecture.md)。`traffic_light_plugin` 仍提供 `prius.launch.py` 和 `traffic_light.launch.py` 的兼容入口。
 
 ### Prius 键盘驾驶和相机
 
@@ -52,10 +52,11 @@ bash src/nav_driver/model/island_v06/run_prius.sh P1
 从工作区根目录按编号搜索全局路线。规划器读取车道方向和人工裁断，导出车道序列与路口动作。
 
 ```bash
-ros2 run nav_driver island_route P1 P2 --output island_route.json
+mkdir -p log/island-drive/manual
+ros2 run nav_driver island_route P1 P2 --output log/island-drive/manual/route.json
 ```
 
-地图点选入口为 `ros2 run nav_driver island_route_view`。选好起点和终点后，点击 **Generate route** 查看路线和动作。
+地图点选入口为 `ros2 run nav_driver island_route_view`。选好起点和终点后，点击 **Generate route** 查看路线和动作，或点击 **Run simulation** 生成轨迹并自动驾驶。
 
 其他起终点写法见[全局路线搜索](docs/island_v06/README.md#全局路线搜索)。
 
@@ -68,8 +69,10 @@ ros2 launch nav_driver prius_route.launch.py route_file:=/absolute/path/route.js
 用界面导出的全局路线生成并验证 Prius 轨迹，再启动自主驾驶仿真。
 
 ```bash
-ros2 run nav_driver island_trajectory island_route.json --output prius_trajectory.json
-ros2 launch nav_driver prius_route.launch.py route_file:="$PWD/prius_trajectory.json" autonomous:=true drive_log:="$PWD/prius_drive.csv"
+RUN_DIR="$PWD/log/island-drive/manual"
+ros2 run nav_driver island_trajectory "$RUN_DIR/route.json" --method quintic_centerline --output "$RUN_DIR/trajectory.json"
+ros2 run nav_driver prius_speed_profile "$RUN_DIR/trajectory.json" --output "$RUN_DIR/timed.json"
+ros2 launch nav_driver prius_route.launch.py route_file:="$RUN_DIR/timed.json" autonomous:=true tracking_method:=rear_feedforward drive_log:="$RUN_DIR/drive.csv"
 ```
 
 在另一终端加载工作区环境后，运行 `ros2 service call /nav_driver/prius/start std_srvs/srv/Trigger '{}'`。停止服务为 `/nav_driver/prius/stop`。轨迹点保存为 `[s, x, y, yaw, curvature, speed]`，行驶日志记载参考位置、实际位置和跟踪误差。

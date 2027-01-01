@@ -1,5 +1,7 @@
 # Island V0.6 车道与地块划分
 
+Qt、规划器和仿真的模块职责见 [nav_driver 架构](architecture.md)。
+
 [划分效果图](lane-partitions.png)的左侧是全岛，右侧放大中央十字路口 `J19` 和斜交路口 `J65`。颜色用于区分地图对象，坐标采用 Gazebo 的 `island_v06` 世界坐标，单位为米。
 
 [地图数据](../../src/nav_driver/map/island_v06/partitions.geojson)按以下层级组织。
@@ -56,11 +58,14 @@ ros2 run nav_driver island_route_view
 
 在地图上依次点选起点和终点，也可从右侧下拉框选择编号。点击黄路时可选择行驶方向。点击 **Generate route** 后，蓝色显示经过的车道，白箭头标出方向，虚线连接路口的进出口。右栏显示路口动作和目标车道，并可通过 **Save route JSON** 导出。滚轮缩放，鼠标中键拖动地图。
 
+选好起终点后，直接点击 **Run simulation**，界面会生成全局路线并检查五次 Hermite 轨迹，再启用速度包络和后轴前馈控制，启动 Gazebo 并自动开始驾驶。**Trajectory** 默认选 **Centerline anchors**，可以切换到 **Tangent-circle anchors** 对照。选中 **Show Gazebo** 可显示仿真窗口，取消勾选则后台运行。到达后 Prius 会停车，窗口模式下可继续查看车辆，点击 **Stop simulation** 结束仿真。**Open run files** 可查看本次的轨迹、行驶 CSV 和启动日志。
+
 ```bash
 ros2 run nav_driver island_route M01:7/L1 M03:9/L1
 ros2 run nav_driver island_route A02:1:+1 J19
-ros2 run nav_driver island_route P1 P2 --algorithm astar --output island_route.json
-python3 src/nav_driver/tools/render_island_route.py island_route.json --output log/island-route-p1-p2.png
+mkdir -p log/island-drive/manual
+ros2 run nav_driver island_route P1 P2 --algorithm astar --output log/island-drive/manual/route.json
+python3 src/nav_driver/tools/render_island_route.py log/island-drive/manual/route.json --output log/island-route-p1-p2.png
 ```
 
 Dijkstra 和 A* 使用同一张有向车道图和同一套距离代价。默认使用 Dijkstra，命令行可加 `--algorithm astar`，地图界面可在 **Algorithm** 中选择。人工裁断优先于地图状态，搜索可使用 `allowed` 和 `auto_selected` 动作。车道起终点按路段中点计算。黄路需指定 `:+1` 或 `:-1`。路口和停车区起终点使用该区域的出入口切口。停车区可作起点或终点，场内路径尚未定义。
@@ -74,11 +79,45 @@ JSON 中 `lanes` 记录有方向的车道序列，`actions` 记录每次过路�
 ### Prius 轨迹和仿真
 
 ```bash
-ros2 run nav_driver island_trajectory island_route.json --output prius_trajectory.json
-ros2 launch nav_driver prius_route.launch.py route_file:="$PWD/prius_trajectory.json" autonomous:=true drive_log:="$PWD/prius_drive.csv"
+RUN_DIR="$PWD/log/island-drive/manual"
+ros2 run nav_driver island_trajectory "$RUN_DIR/route.json" --method cubic_fillet --output "$RUN_DIR/trajectory.json"
+ros2 launch nav_driver prius_route.launch.py route_file:="$RUN_DIR/trajectory.json" autonomous:=true drive_log:="$RUN_DIR/drive.csv"
 ```
 
 轨迹生成器按顺序穿过指定车道和路口的切口，检查 Prius 的转向曲率和扫过的车身范围。车道起终点位于各自路段中点。停车场或路口作为起终点时，车辆沿所选车道的接入方向从切口向场内退开数米，留出车辆出生或停车的空间。未找到符合约束的轨迹时，命令会报出所在路段并退出。
+
+`cubic_fillet` 根据车道切线的交点和相切圆计算起转点及回正点，再用三次 Bézier 连接。圆半径满足 Prius 的最小转弯半径，并给切口两侧预留至少 0.55 米以放置轨迹端点。接近直行时直接用进出切口间距确定连接范围。掉头需要其他轨迹生成方法。JSON 的 `trajectory_method` 标识使用的方法，`turn_guides` 记录圆和切点。默认方法 `cubic_fixed` 保留原有固定距离规则，便于对照。
+
+`quintic_fillet` 沿用相切圆选点，改用五次 Hermite 插值。接缝两侧共用位置、航向和曲率。曲率用锚点附近的车道航向变化估计。轨迹继续受原有走廊和转向限制，沿用原有速度规划和 Prius 跟踪控制器。
+
+```bash
+ros2 run nav_driver island_trajectory "$RUN_DIR/route.json" --method quintic_fillet --output "$RUN_DIR/trajectory.json"
+```
+
+`quintic_centerline` 在进出口车道中心线上选取候选锚点，并在相邻路口之间的短路段共用一个衔接状态。先用车道切向作为航向，必要时在同一中心线上试探小范围航向调整。按切口顺序检查车身扫掠和曲率限制，车身朝向由与跟踪器相同的后轴模型计算。结果的 `trajectory_anchors` 记录实际选中的状态，每项为 `[x, y, yaw, curvature]`。
+
+```bash
+ros2 run nav_driver island_trajectory "$RUN_DIR/route.json" --method quintic_centerline --output "$RUN_DIR/trajectory.json"
+```
+
+### Prius 速度规划
+
+```bash
+ros2 run nav_driver prius_speed_profile "$RUN_DIR/trajectory.json" --output "$RUN_DIR/timed.json" \
+  --max-speed 1.0 --lateral-accel 0.075 --accel 0.45 --decel 0.35
+ros2 launch nav_driver prius_route.launch.py route_file:="$RUN_DIR/timed.json" autonomous:=true drive_log:="$RUN_DIR/drive.csv"
+```
+
+速度规划只更新轨迹的速度列。弯道速度由横向加速度上限和曲率确定，先从起点向前限制加速，再从终点向后限制减速。起终点目标速度均为零。控制器沿当前进度插值参考速度，并限制发给 Gazebo 的速度指令变化率。`--max-speed` 单位为 m/s，三个加速度参数单位为 m/s²。`--decel` 输入减速度的正值。
+
+### Prius 横向跟踪
+
+```bash
+ros2 launch nav_driver prius_route.launch.py route_file:="$RUN_DIR/timed.json" \
+  autonomous:=true tracking_method:=rear_feedforward drive_log:="$RUN_DIR/tracking.csv"
+```
+
+默认 `pure_pursuit` 保留原来的纯追踪控制器。`rear_feedforward` 使用 Prius 车体原点到后轴的 1.45 米距离，将参考轨迹转换为后轴参考，先按后轴参考曲率转向，再用后轴横向误差和车身航向误差修正。弯内跟踪目标向外侧留出最多 5 厘米，给车身内侧留出净空。两种模式使用同一份速度曲线和停车判定。对比时用里程计位置到连续参考曲线的距离计算横向误差。
 
 仿真启动后，在另一终端运行 `ros2 service call /nav_driver/prius/start std_srvs/srv/Trigger '{}'`。可用 `gui:=false` 在无窗口模式运行。
 

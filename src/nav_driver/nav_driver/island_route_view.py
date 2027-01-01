@@ -1,15 +1,18 @@
 """Select island route endpoints and inspect the result on an interactive map."""
 
 import argparse
+from html import escape
 import json
 from math import atan2, degrees
+import os
 from pathlib import Path
 import sys
+from tempfile import mkdtemp
 
-from PyQt5.QtCore import QPointF, QRectF, Qt, pyqtSignal
+from PyQt5.QtCore import QPointF, QProcess, QRectF, QTimer, QUrl, Qt, pyqtSignal
 from PyQt5.QtGui import QBrush, QColor, QFont, QPen, QPolygonF
 from PyQt5.QtWidgets import (
-    QApplication, QComboBox, QFileDialog, QFormLayout, QHBoxLayout, QLabel,
+    QApplication, QCheckBox, QComboBox, QFileDialog, QFormLayout, QHBoxLayout, QLabel,
     QMainWindow, QMenu, QMessageBox, QPushButton, QRadioButton, QSplitter,
     QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
@@ -22,6 +25,16 @@ from .island_turn_review import MOVES, RoadMap
 
 PICKABLE = {'lane', 'side_road_section', 'junction', 'parking'}
 ROUTE, START, GOAL = '#075cce', '#087e60', '#b63330'
+
+
+def simulation_log_root():
+    cwd = Path.cwd()
+    for directory in (cwd, *cwd.parents, *Path(__file__).resolve().parents):
+        if (directory / 'src/nav_driver/package.xml').is_file():
+            return directory / 'log/island-drive'
+    ros_home = Path(os.environ.get('ROS_HOME', str(Path.home() / '.ros'))).expanduser()
+    ros_log = os.environ.get('ROS_LOG_DIR')
+    return ((Path(ros_log).expanduser() if ros_log else ros_home / 'log') / 'island-drive').resolve()
 
 
 def map_bounds(geometries, padding):
@@ -42,6 +55,7 @@ class SelectableMap(RoadMap):
         self.setSceneRect(self.full_bounds.adjusted(-20, -20, 20, 20))
         self.bounds = self.full_bounds
         self.pan_origin = None
+        self.selection_enabled = True
         for key, (props, geo) in features.items():
             if props['kind'] == 'parking':
                 item = self.scene().addSimpleText(key, QFont('', 11, QFont.Bold))
@@ -57,6 +71,8 @@ class SelectableMap(RoadMap):
             return
         if event.button() != Qt.LeftButton:
             super().mousePressEvent(event)
+            return
+        if not self.selection_enabled:
             return
         xy = self.mapToScene(event.pos())
         point = Point(xy.x(), -xy.y())
@@ -165,13 +181,23 @@ class SelectableMap(RoadMap):
 
 
 class RouteWindow(QMainWindow):
-    def __init__(self, data, planner):
+    def __init__(self, data, planner, *, map_file=None, review_file=None):
         super().__init__()
         self.setWindowTitle('Island V0.6 · Route planner')
         self.resize(1240, 780)
         self.planner = planner
+        self.map_file, self.review_file = map_file, review_file
         self.route = None
         self.route_geometry = []
+        self.closing = False
+        self.stopping = False
+        self.sim_output = b''
+        self.simulation = QProcess(self)
+        self.simulation.setProcessChannelMode(QProcess.MergedChannels)
+        self.simulation.started.connect(self.simulation_started)
+        self.simulation.readyReadStandardOutput.connect(self.read_simulation_output)
+        self.simulation.finished.connect(self.simulation_finished)
+        self.simulation.errorOccurred.connect(self.simulation_error)
         features = {f['id']: (f['properties'], shape(f['geometry'])) for f in data['features']}
         self.map = SelectableMap(features)
         self.map.picked.connect(self.pick)
@@ -211,6 +237,10 @@ class RouteWindow(QMainWindow):
         self.algorithm.addItem('A*', 'astar')
         self.algorithm.currentIndexChanged.connect(self.selection_changed)
         form.addRow('Algorithm', self.algorithm)
+        self.trajectory_method = QComboBox()
+        self.trajectory_method.addItem('Centerline anchors', 'quintic_centerline')
+        self.trajectory_method.addItem('Tangent-circle anchors', 'quintic_fillet')
+        form.addRow('Trajectory', self.trajectory_method)
         sidebar.addLayout(form)
 
         actions = QHBoxLayout()
@@ -236,6 +266,20 @@ class RouteWindow(QMainWindow):
         self.export = QPushButton('Save route JSON…')
         self.export.clicked.connect(self.save)
         sidebar.addWidget(self.export)
+        simulation_actions = QHBoxLayout()
+        self.simulate = QPushButton('Run simulation')
+        self.simulate.clicked.connect(self.toggle_simulation)
+        simulation_actions.addWidget(self.simulate)
+        self.show_gazebo = QCheckBox('Show Gazebo')
+        self.show_gazebo.setChecked(True)
+        simulation_actions.addWidget(self.show_gazebo)
+        sidebar.addLayout(simulation_actions)
+        self.sim_status = QLabel(wordWrap=True)
+        self.sim_status.setTextFormat(Qt.PlainText)
+        sidebar.addWidget(self.sim_status)
+        self.run_link = QLabel()
+        self.run_link.setOpenExternalLinks(True)
+        sidebar.addWidget(self.run_link)
         usage = QLabel('Scroll to zoom · Middle-drag to pan', wordWrap=True)
         usage.setStyleSheet('color: #53687a')
         sidebar.addWidget(usage)
@@ -269,9 +313,11 @@ class RouteWindow(QMainWindow):
         self.map.show_route(selections)
         ready = all(ident for ident, _ in selections)
         self.generate.setEnabled(ready)
+        self.simulate.setEnabled(ready)
         self.export.setEnabled(False)
         self.zoom_route.setEnabled(False)
         self.status.setText('Ready to generate.' if ready else 'Choose a start and goal.')
+        self.sim_status.clear()
 
     def plan(self):
         start, goal = (ident for ident, _ in self.selections())
@@ -299,6 +345,95 @@ class RouteWindow(QMainWindow):
             self.map.bounds = map_bounds(self.route_geometry, 9)
             self.map.fit_selection()
 
+    def toggle_simulation(self):
+        if self.simulation.state() != QProcess.NotRunning:
+            self.stop_simulation()
+            return
+        if self.route is None:
+            self.plan()
+        if self.route is None:
+            return
+        if not self.route['lanes']:
+            self.sim_status.setText('Choose a route with distinct start and goal positions.')
+            return
+        try:
+            root = simulation_log_root()
+            root.mkdir(parents=True, exist_ok=True)
+            directory = Path(mkdtemp(prefix='qt-route-', dir=root))
+            route_file = directory / 'route.json'
+            route_file.write_text(json.dumps(self.route, ensure_ascii=False, indent=2)+'\n',
+                                  encoding='utf-8')
+        except OSError as exc:
+            self.sim_status.setText(f'Cannot save simulation files: {exc}')
+            return
+        args = ['-m', 'nav_driver.island_route_simulation', str(route_file), '--run-dir', str(directory),
+                '--method', self.trajectory_method.currentData()]
+        for flag, value in (('--map', self.map_file), ('--reviews', self.review_file)):
+            if value is not None:
+                args.extend((flag, str(value)))
+        if not self.show_gazebo.isChecked():
+            args.append('--headless')
+        url = QUrl.fromLocalFile(str(directory)).toString(QUrl.FullyEncoded)
+        self.run_link.setText(f'<a href="{escape(url)}">Open run files</a>')
+        self.sim_output = b''
+        self.stopping = False
+        self.set_simulation_active(True)
+        self.sim_status.setText('Preparing simulation…')
+        self.simulation.start(sys.executable, args)
+
+    def stop_simulation(self):
+        self.stopping = True
+        self.sim_status.setText('Stopping simulation…')
+        self.simulate.setEnabled(False)
+        if self.simulation.state() == QProcess.Running:
+            self.simulation.terminate()
+
+    def simulation_started(self):
+        if self.stopping:
+            self.simulation.terminate()
+
+    def set_simulation_active(self, active):
+        self.map.selection_enabled = not active
+        for widget in (self.start, self.goal, self.pick_start, self.pick_goal, self.algorithm,
+                       self.trajectory_method, self.generate, self.show_gazebo):
+            widget.setEnabled(not active)
+        self.simulate.setEnabled(True)
+        self.simulate.setText('Stop simulation' if active else 'Run simulation')
+
+    def read_simulation_output(self):
+        self.sim_output += bytes(self.simulation.readAllStandardOutput())
+        lines = self.sim_output.split(b'\n')
+        self.sim_output = lines.pop()
+        if lines:
+            self.sim_status.setText(lines[-1].decode('utf-8', errors='replace').strip())
+
+    def simulation_finished(self, exit_code, _status):
+        self.read_simulation_output()
+        if self.sim_output:
+            self.sim_status.setText(self.sim_output.decode('utf-8', errors='replace').strip())
+        if self.stopping:
+            self.sim_status.setText('Simulation stopped.')
+        elif exit_code and not self.sim_status.text().startswith('Simulation failed:'):
+            self.sim_status.setText(f'Simulation exited with code {exit_code}. See run files.')
+        self.set_simulation_active(False)
+        if self.closing:
+            QTimer.singleShot(0, self.close)
+
+    def simulation_error(self, error):
+        if error == QProcess.FailedToStart:
+            self.sim_status.setText(f'Cannot start simulation: {self.simulation.errorString()}')
+            self.set_simulation_active(False)
+            if self.closing:
+                QTimer.singleShot(0, self.close)
+
+    def closeEvent(self, event):
+        if self.simulation.state() != QProcess.NotRunning:
+            self.closing = True
+            self.stop_simulation()
+            event.ignore()
+        else:
+            super().closeEvent(event)
+
     def save(self):
         name, _ = QFileDialog.getSaveFileName(self, 'Save route', 'island_route.json', 'JSON (*.json)')
         if not name:
@@ -319,7 +454,7 @@ def main():
     except (OSError, ValueError, KeyError) as exc:
         parser.exit(1, f'{parser.prog}: {exc}\n')
     app = QApplication([sys.argv[0]])
-    window = RouteWindow(data, planner)
+    window = RouteWindow(data, planner, map_file=args.map, review_file=args.reviews)
     window.show()
     return app.exec_()
 

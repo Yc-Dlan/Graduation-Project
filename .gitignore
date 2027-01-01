@@ -1,4 +1,5 @@
 /build 
 /install
 /log
+/src/nav_driver/nav_driver/log/island-drive/
 *.zip

@@ -1,6 +1,7 @@
 """Convert a directed island route into a validated low-speed Prius trajectory."""
 
 import argparse
+from dataclasses import asdict
 from itertools import product
 import json
 import math
@@ -12,15 +13,22 @@ from shapely import get_parts
 from shapely.geometry import LineString, Point, mapping, shape
 from shapely.ops import unary_union
 
+from .island_cubic_fillet import fillet_windows
+from .island_centerline_anchors import plan_centerline
 from .island_geometry import lane_gate
 from .island_map import FRAME, stream_key
 from .island_route import load_planner
+from .prius_quintic_hermite import quintic_candidates
 from .prius_trajectory import RouteCorridor, TrajectoryError, speed_profile, tangent_connector
+
+
+TRAJECTORY_METHODS = ('cubic_fixed', 'cubic_fillet', 'quintic_fillet', 'quintic_centerline')
 
 
 class LaneAxis:
     def __init__(self, features, lane):
-        props, self.surface = features[lane['id']]
+        self.lane_id = lane['id']
+        props, self.surface = features[self.lane_id]
         section = props['parent'] if props['kind'] == 'lane' else lane['id']
         props = features[section][0]
         sign = lane['axis_direction']
@@ -54,6 +62,16 @@ class LaneAxis:
         yaw = self.heading(station)
         x, y = self.contacts[index]
         return x + distance*math.cos(yaw), y + distance*math.sin(yaw), yaw
+
+    def curvature(self, station):
+        before = max(self.start+.04, station - 1.5)
+        after = min(self.end-.04, station + 1.5)
+        if after-before < .1:
+            return 0.0
+        a = self.waypoint(before)
+        b = self.waypoint(after)
+        distance = math.dist(a[:2], b[:2])
+        return math.remainder(b[2]-a[2], math.tau) / distance if distance > .05 else 0.0
 
 
 def validate_route(planner, route):
@@ -102,49 +120,78 @@ def make_corridor(features, route, axes, start_area, goal_area):
     return regions, RouteCorridor(router, regions, road)
 
 
-def waypoints(axes, reach, start_area, goal_area, offset):
+def waypoints(axes, reach, start_area, goal_area, offset, *, trims=None, with_curvature=False):
     points = []
+    overlaps = []
     if start_area:
-        points.append(axes[0].terminal(True, offset))
+        point = axes[0].terminal(True, offset)
+        points.append((*point, 0.) if with_curvature else point)
     for i, axis in enumerate(axes):
         s, e = axis.start, axis.end
         midpoint = (s + e) / 2
-        trim = min(reach, (e - s)*.48)
+        if trims is None:
+            lead_in = lead_out = min(reach, (e - s)*.48)
+        else:
+            lead_in, lead_out = trims[i]
         if i == 0:
             first = s if start_area else midpoint
         else:
-            first = s + trim
+            first = s + lead_in
         if i == len(axes) - 1:
             last = e if goal_area else midpoint
         else:
-            last = e - trim
+            last = e - lead_out
+        if trims is not None and last < first:
+            overlaps.append((axis, first - last))
+            continue
         count = max(1, math.ceil((last - first)/9))
-        stations = np.linspace(first, last, count + 1) if last - first > .18 else [midpoint]
+        if trims is not None and 0 < last-first < .05:
+            raise TrajectoryError(f"{axis.ends[1]['area']}: circular turn anchors are too close.",
+                                  axis.contacts[1])
+        if last-first > (.05 if trims is not None else .18):
+            stations = np.linspace(first, last, count + 1)
+        elif trims is not None:
+            stations = [first]
+        else:
+            stations = [midpoint]
         for index, station in enumerate(stations):
             if i == 0 and start_area and index == 0:
                 continue
             if i == len(axes) - 1 and goal_area and index == len(stations) - 1:
                 continue
-            points.append(axis.waypoint(station))
+            point = axis.waypoint(station)
+            points.append((*point, axis.curvature(station)) if with_curvature else point)
+    if overlaps:
+        details = ', '.join(
+            f"{axis.lane_id} ({axis.ends[0]['area']} → {axis.ends[1]['area']}, {overlap:.2f} m)"
+            for axis, overlap in overlaps
+        )
+        raise TrajectoryError(f'Turn anchors overlap or extend beyond the selected endpoint: {details}.',
+                              overlaps[0][0].contacts[1])
     if goal_area:
-        points.append(axes[-1].terminal(False, offset))
+        point = axes[-1].terminal(False, offset)
+        points.append((*point, 0.) if with_curvature else point)
     return points
 
 
-def connect_waypoints(points, regions, corridor):
+def cubic_candidates(start, goal):
+    handles = ((1/3, 1/3), *product((.2, .28, .36, .44, .52, .60, .68), repeat=2))
+    for handle in handles:
+        curve = tangent_connector(start[:2], goal[:2], start[2], goal[2], handles=handle)
+        if curve is not None:
+            yield curve
+
+
+def connect_waypoints(points, regions, corridor, *, candidates=cubic_candidates):
     if len(points) < 2:
         raise ValueError('Select distinct start and goal positions.')
     if not corridor.regions[0].covers(Point(points[0][:2])):
         raise TrajectoryError(f'{regions[0]}: start is outside the route area.', points[0][:2])
     if not corridor.regions[-1].covers(Point(points[-1][:2])):
         raise TrajectoryError(f'{regions[-1]}: goal is outside the route area.', points[-1][:2])
-    handles = ((1/3, 1/3), *product((.2, .28, .36, .44, .52, .60, .68), repeat=2))
     progress, sections = 0, []
     for a, b in zip(points, points[1:]):
-        for handle in handles:
-            curve = tangent_connector(a[:2], b[:2], a[2], b[2], handles=handle)
-            if curve is None:
-                continue
+        for curve in candidates(a, b):
             reached, bad = corridor.motion(curve[:, :3], progress)
             if bad is None:
                 sections.append(curve if not sections else curve[1:])
@@ -160,45 +207,80 @@ def connect_waypoints(points, regions, corridor):
     return np.concatenate(sections)
 
 
-def build_island_trajectory(data, planner, route):
+def format_trajectory(route, poses, method):
+    rows = speed_profile(poses)
+    if rows[-1][0] < 2:
+        raise ValueError('Select endpoints at least 2 m apart for the Prius.')
+    result = dict(route, vehicle='prius', trajectory=rows, trajectory_method=method,
+                  points=[row[1:3] for row in rows],
+                  spawn={'x': rows[0][1], 'y': rows[0][2], 'z': .08, 'yaw_rad': rows[0][3]})
+    result.pop('turn_guides', None)
+    result.pop('trajectory_anchors', None)
+    return result
+
+
+def build_island_trajectory(data, planner, route, *, method='cubic_fixed'):
+    if method not in TRAJECTORY_METHODS:
+        raise ValueError(f'Unknown trajectory method: {method}')
     validate_route(planner, route)
     features = {f['id']: (f['properties'], shape(f['geometry'])) for f in data['features']}
     axes = [LaneAxis(features, lane) for lane in route['lanes']]
     start_area, goal_area = (route[key] in planner.areas for key in ('start', 'goal'))
     regions, corridor = make_corridor(features, route, axes, start_area, goal_area)
+    if method == 'quintic_centerline':
+        poses, anchors = plan_centerline(axes, regions, corridor, start_area, goal_area)
+        return dict(format_trajectory(route, poses, method), trajectory_anchors=anchors)
     offsets = (6, 4, 3) if start_area or goal_area else (6,)
-    for offset, reach in product(offsets, (6, 8, 10, 4, 5, 7, 9, 12, 15, 18)):
+    use_quintic = method == 'quintic_fillet'
+    candidates = quintic_candidates if use_quintic else cubic_candidates
+    parameters = ((6, 8, 10, 4, 5, 7, 9, 12, 15, 18) if method == 'cubic_fixed'
+                  else (0, .5, 1, 1.5, 2, 3, 4))
+    first_anchor_error = first_connection_error = None
+    for offset, parameter in product(offsets, parameters):
         try:
-            points = waypoints(axes, reach, start_area, goal_area, offset)
-            poses = connect_waypoints(points, regions, corridor)
+            trims, guides = (fillet_windows(axes, route['actions'], parameter)
+                             if method != 'cubic_fixed' else (None, {}))
+            points = waypoints(axes, parameter, start_area, goal_area, offset, trims=trims,
+                               with_curvature=use_quintic)
         except TrajectoryError as error:
-            last_error = error
+            if first_anchor_error is None:
+                first_anchor_error = error
             continue
-        rows = speed_profile(poses)
-        if rows[-1][0] < 2:
-            raise ValueError('Select endpoints at least 2 m apart for the Prius.')
-        return dict(route, vehicle='prius', trajectory=rows,
-                    points=[row[1:3] for row in rows],
-                    spawn={'x': rows[0][1], 'y': rows[0][2], 'z': .08, 'yaw_rad': rows[0][3]})
-    raise last_error
+        try:
+            poses = connect_waypoints(points, regions, corridor, candidates=candidates)
+        except TrajectoryError as error:
+            if first_connection_error is None:
+                first_connection_error = error
+            continue
+        result = format_trajectory(route, poses, method)
+        if guides:
+            result['turn_guides'] = [
+                dict(asdict(guide), junction=route['actions'][i]['junction'],
+                     turn_start_xy_m=axes[i].waypoint(axes[i].end-guide.entry_trim_m)[:2],
+                     recovery_xy_m=axes[i+1].waypoint(axes[i+1].start+guide.exit_trim_m)[:2])
+                for i, guide in guides.items()
+            ]
+        return result
+    raise first_connection_error or first_anchor_error
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('route', type=Path, help='Global route JSON exported by the planner')
     parser.add_argument('--output', required=True, type=Path, help='Prius trajectory for Gazebo')
+    parser.add_argument('--method', choices=TRAJECTORY_METHODS, default='cubic_fixed')
     parser.add_argument('--map', type=Path, help='Path to partitions.geojson')
     parser.add_argument('--reviews', type=Path, help='Path to turn-reviews.json')
     args = parser.parse_args()
     try:
         data, planner = load_planner(args.map, args.reviews)
         route = json.loads(args.route.read_text(encoding='utf-8'))
-        result = build_island_trajectory(data, planner, route)
+        result = build_island_trajectory(data, planner, route, method=args.method)
         args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False)+'\n',
                                encoding='utf-8')
     except (OSError, ValueError, KeyError) as exc:
         parser.exit(1, f'{parser.prog}: {exc}\n')
-    print(f"{result['trajectory'][-1][0]:.1f} m validated trajectory → {args.output}")
+    print(f"{result['trajectory'][-1][0]:.1f} m validated {args.method} trajectory → {args.output}")
 
 
 if __name__ == '__main__':

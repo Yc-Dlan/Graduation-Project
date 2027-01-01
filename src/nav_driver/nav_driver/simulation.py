@@ -22,6 +22,7 @@ from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
 from .prius_autonomy import COMMAND_TOPIC, ODOMETRY, REQUEST_TOPIC, START_SERVICE, STATUS_TOPIC, STOP_SERVICE
+from .prius_lateral_tracking import TRACKING_METHODS
 from .prius_trajectory import STEERING_LIMIT, WHEELBASE
 
 
@@ -415,7 +416,7 @@ def start_simulation(context):
                  remappings=[(topic, ros_name(topic)) for topic in
                              (ODOMETRY, COMMAND_TOPIC, REQUEST_TOPIC)] if session else []),
             Node(package='nav_driver', executable='prius_route_controller', output='screen',
-                 arguments=[route_file, argument('drive_log')],
+                 arguments=[route_file, argument('drive_log'), '--tracking-method', argument('tracking_method')],
                  remappings=[(topic, ros_name(topic)) for topic in
                              (ODOMETRY, REQUEST_TOPIC, START_SERVICE, STOP_SERVICE, STATUS_TOPIC)] if session else []),
         ])
@@ -433,6 +434,7 @@ def generate_launch_description():
         DeclareLaunchArgument('route_file', default_value=''),
         DeclareLaunchArgument('autonomous', default_value='false', choices=['true', 'false']),
         DeclareLaunchArgument('drive_log', default_value=''),
+        DeclareLaunchArgument('tracking_method', default_value='pure_pursuit', choices=TRACKING_METHODS),
         DeclareLaunchArgument('session', default_value=''),
         DeclareLaunchArgument('pose', default_value='0 0 1.5 0 0 0'),
         DeclareLaunchArgument('gui', default_value='true', choices=['true', 'false']),
