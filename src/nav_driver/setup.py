@@ -29,6 +29,8 @@ setup(
     zip_safe=False,
     entry_points={'console_scripts': [
         'island_route = nav_driver.island_route:main',
+        'island_llm_route = nav_driver.island_llm_route:main',
+        'island_vlm_route = nav_driver.island_vlm_route:main',
         'island_route_view = nav_driver.island_route_view:main',
         'island_trajectory = nav_driver.island_trajectory:main',
         'prius_speed_profile = nav_driver.prius_speed_profile:main',

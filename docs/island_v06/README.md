@@ -76,6 +76,39 @@ JSON 中 `lanes` 记录有方向的车道序列，`actions` 记录每次过路�
 
 绘图脚本读取已有路线 JSON，在俯视图高亮经过的车道，虚线表示路口里的进出关系。
 
+### 千问全局规划实验
+
+`island_llm_route` 向千问提供起终点和允许通行的有向车道图。千问输出起始车道和每一步的路口、动作、目标车道。脚本用当前人工裁断逐步校验，再按本地地图计算里程，并输出与普通全局规划相同结构的路线 JSON。通过路网校验的路线可继续交给 `island_trajectory` 检查车辆能否通过。
+
+文本版和视觉版共用同一份道路通行约束。`lane_rules` 列出各相关车道的所属道路、参考方向和允许行驶方向。 `connections` 列出可用的路口动作，`blocked_connections` 单列图内已有的禁行或待审动作。模型需按许可表选路。全局通行许可与车辆能否通过局部转弯分别检查。
+
+需要同一接入渠道的 API Key 和 OpenAI 兼容 Base URL。文本和视觉入口默认使用 `qwen3.7-plus`，方便对照加入总览图前后的规划结果。可在控制台确认当前接入渠道支持的模型。[Token Plan 支持的模型](https://help.aliyun.com/zh/model-studio/token-plan-team-overview) · [兼容接口配置](https://help.aliyun.com/zh/model-studio/compatibility-of-openai-with-dashscope)
+
+从工作区根目录复制一份[本地配置模板](llm-config.example.json)。在 `.nav_driver_llm.json` 中填入 `base_url` 和 `api_key`，也可在同一个文件修改模型、起终点和输出路径。配置文件已在 Git 忽略列表中。
+
+```bash
+(umask 077 && cp -n docs/island_v06/llm-config.example.json .nav_driver_llm.json)
+source install/setup.bash
+ros2 run nav_driver island_llm_route
+```
+
+加 `--dry-run` 可以在本地查看提示词和路网输入。命令行参数可以临时覆盖配置。配置没有填密钥或接入地址时，也可使用 `DASHSCOPE_API_KEY` 和 `DASHSCOPE_BASE_URL` 环境变量。模型给出违规连接时，脚本会报出步骤编号。
+
+### 千问视觉路线实验
+
+`island_vlm_route` 使用与 Qt 选点界面相同的总览地图。绿色箭头表示出发朝向，红色箭头表示到达朝向。一个起终区域有多个合规方向时，图上会显示各个选项。视觉模型同时读取图和路网 JSON，输出同样的有向车道序列和路口动作，便于和纯文本入口对照。
+
+它复用 `.nav_driver_llm.json` 的接入地址和 API Key。配置中的 `model` 和 `vlm_model` 分别控制文本和视觉入口的模型，单次调用可用 `--model` 覆盖。[千问视觉兼容接口](https://help.aliyun.com/zh/model-studio/qwen-vl-compatible-with-openai)
+
+```bash
+ros2 run nav_driver island_vlm_route P1 P2 --dry-run
+ros2 run nav_driver island_vlm_route P1 P2
+```
+
+默认在 `log/island-drive/` 保存 `vlm-route-input.png`、`vlm-route.json` 和高亮路线的 `vlm-route-preview.png`。试运行只生成输入图并打印本地提示词。需要指定唯一朝向时，可加 `--start-lane M04:1/L1:-1 --goal-lane M05:1/L2:+1`。也可通过 `vlm_output` 或 `--output` 指定路线文件，图片使用同一文件名前缀。
+
+`vlm-route-answers.json` 保存模型的 JSON 原答。加 `--repair` 时，首答违反路网规则会带校验反馈重试一次，原答和纠错答复均可用于评测。
+
 ### Prius 轨迹和仿真
 
 ```bash

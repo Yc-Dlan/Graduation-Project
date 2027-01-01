@@ -2,4 +2,5 @@
 /install
 /log
 /src/nav_driver/nav_driver/log/island-drive/
+/.nav_driver_llm.json
 *.zip

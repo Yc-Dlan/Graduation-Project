@@ -34,15 +34,27 @@ class IslandRoutePlanner:
         sections = {}
         self.lengths = {}
         self.midpoints = {}
+        self.lane_rules = {}
         self.areas = {}
         self.transitions = defaultdict(list)
+        self.blocked_transitions = defaultdict(list)
         movements = set()
         for ident, props in features.items():
             if props['kind'] in {'main_road_section', 'side_road_section'}:
                 sections[ident] = section_metrics(props['reference_axis_xy_m'])
         for ident, props in features.items():
             section = props['parent'] if props['kind'] == 'lane' else ident
-            for direction in props.get('allowed_axis_directions', []):
+            directions = props.get('allowed_axis_directions', [])
+            if directions:
+                section_props = features[section]
+                self.lane_rules[ident] = {
+                    'road': section_props['parent'],
+                    'section': section,
+                    'allowed_axis_directions': directions,
+                    'travel_direction': props.get('travel_direction'),
+                    'reference_axis_from_to': [end['area'] for end in section_props['endpoints']],
+                }
+            for direction in directions:
                 self.lengths[ident, direction], self.midpoints[ident, direction] = sections[section]
             if props['kind'] in {'junction', 'parking'}:
                 self.areas[ident] = props['approaches']
@@ -51,18 +63,21 @@ class IslandRoutePlanner:
                 movements.add(key)
                 decision = decisions.get(key, {})
                 status = decision.get('status', candidate['status'])
+                entry = stream_key(candidate['incoming'])
+                exit_lane = stream_key(candidate['outgoing'])
+                action = decision.get('action', candidate['maneuver_hint'])
                 if status in {'allowed', 'auto_selected'}:
-                    entry = stream_key(candidate['incoming'])
-                    exit_lane = stream_key(candidate['outgoing'])
                     self.transitions[entry].append((exit_lane, {
                         'junction': ident,
                         'incoming': candidate['incoming'],
                         'outgoing': candidate['outgoing'],
-                        'action': decision.get('action', candidate['maneuver_hint']),
+                        'action': action,
                         'heading_change_deg': candidate['heading_change_deg'],
                         'status': status,
                         'note': decision.get('note', ''),
                     }))
+                else:
+                    self.blocked_transitions[entry].append((exit_lane, ident, action, status))
         stale = decisions.keys() - movements
         if stale:
             raise ValueError('Review records do not match the map: ' + ', '.join(sorted(stale)))

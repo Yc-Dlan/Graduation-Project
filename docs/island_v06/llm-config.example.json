@@ -1,0 +1,11 @@
+{
+  "base_url": "",
+  "api_key": "",
+  "model": "qwen3.7-plus",
+  "vlm_model": "qwen3.7-plus",
+  "start": "P1",
+  "goal": "P2",
+  "preference": "优先缩短道路距离，距离相近时减少转弯",
+  "output": "log/island-drive/qwen-route.json",
+  "vlm_output": "log/island-drive/vlm-route.json"
+}
