@@ -7,6 +7,7 @@
 | 位置 | 内容 |
 | --- | --- |
 | `src/nav_driver/nav_driver/` | Python 功能包，包含 Qt 界面、规划器、控制器和仿真启动逻辑 |
+| `src/nav_driver/nav_driver/demo/` | 独立演示的 Python 模块。目前包含锥桶场景使用的 Prius 雷达点云与距离显示 |
 | `src/nav_driver/launch/` | ROS 2 启动入口。海岛路线用 `prius_route.launch.py`，另有手动驾驶、雷达、道路道具和交通灯演示 |
 | `src/nav_driver/map/island_v06/` | 可供规划读取的地图、人工裁断和地图生成源数据 |
 | `src/nav_driver/model/` | Gazebo 世界、Prius 传感器配置及地形、建筑、路标等资产 |

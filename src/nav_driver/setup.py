@@ -35,7 +35,7 @@ setup(
         'island_turn_review = nav_driver.island_turn_review:main',
         'prius_route_controller = nav_driver.prius_autonomy:controller_main',
         'prius_command_guard = nav_driver.prius_autonomy:guard_main',
-        'lidar_viewer = nav_driver.lidar_viewer:main',
+        'lidar_viewer = nav_driver.demo.lidar_viewer:main',
     ]},
     maintainer='Chen Cheng',
     maintainer_email='1940275781@qq.com',
